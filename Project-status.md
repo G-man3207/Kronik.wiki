@@ -1,0 +1,140 @@
+# Project status
+
+Kronik is pre-alpha. It is not ready for production, and interfaces may still
+change between releases. [`v0.4.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.0)
+is the latest release and the first one with GitHub OIDC/Sigstore attested
+archives; the `main` branch is an unreleased `0.4.1-dev` line.
+
+## Releases
+
+| Release | Contents |
+| --- | --- |
+| [`v0.1.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.1.0) | Durable turns, effects and capabilities, fork, replay and behavior diff with policy and approvals, proposals that span several actors, the TypeScript and Rust SDKs, the JSON API and MCP server, operations on a VPS, foreign actors in gVisor, privacy mode |
+| [`v0.3.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.3.0) | Python and Go SDKs, the CLI against a remote API, watch and preview forks, effect simulators, rollback via replay, foreign actors copied into forks |
+| [`v0.4.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.0) | Standard `fetch` through `wasi:http`, OpenTelemetry traces with a complete verifiable audit export, KMS-wrapped master key (OpenBao/AWS/GCP/Azure), Wasmtime 50.0.1, and crash-path hardening: atomic secret-catalogue publication, paced rate windows, restart-safe custody |
+
+`v0.4.0` ships static musl archives for x86_64 and aarch64 with `install.sh`,
+`SHA256SUMS`, CycloneDX SBOMs and two-build byte-equality evidence
+(`reproducibility.json`); `install.sh` verifies each archive's attestation and
+refuses unsigned ones. The historical `v0.1.0` and `v0.3.0` releases are
+unsigned, and current consumers intentionally refuse their archives.
+
+There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`; M10's fourth
+criterion (a real public GitHub Actions run) remains open, so the release is
+not accepted as complete for that milestone.
+
+## Milestones
+
+The milestone order and acceptance criteria are defined in the
+[build brief](https://github.com/G-man3207/Kronik/wiki/Build-Brief).
+Milestones M0–M15, M22, M28 and M23's B1 custody change are implemented; their
+evidence is mapped criterion by criterion in the
+[compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit).
+
+| Milestone | Area | State |
+| --- | --- | --- |
+| M0 | Repository and spikes | done (tag `v0.0.0`) |
+| M1 | Durable turns on one node | done (`v0.1.0`) |
+| M2 | Effects and capabilities | done (`v0.1.0`) |
+| M3 | Fork, replay and behavior diff | done (`v0.1.0`) |
+| M4 | TypeScript SDK | done (`v0.1.0`) |
+| M5 | Policy, API and MCP | done (`v0.1.0`) |
+| M6 | Operations on a VPS | done (`v0.1.0`) |
+| M7 | Foreign actors in gVisor | done (`v0.1.0`) |
+| M8 | Privacy mode | done (`v0.1.0`) |
+| M9 | System proposals | done (`v0.3.0`) |
+| M10 | Remote control from CI | done except criterion 4 |
+| M11 | Guard after promote and preview forks | done (`v0.3.0`) |
+| M12 | Effect simulators | done (`v0.3.0`) |
+| M13 | Rollback via replay | done (`v0.3.0`) |
+| M14 | Foreign actors in forks | done (`v0.3.0`) |
+| M15 | Python and Go SDKs | done (`v0.3.0`) |
+| M22 | WASI 0.3 and `wasi:http` | done except criterion 3 |
+| M23 | Key and secret backends | B1 custody done (`v0.4.0`); B2–B6 open |
+| M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
+
+## Remaining work
+
+The major tracks that remain are listed below. Some have design work and
+partially landed source, but none of the remaining milestones is accepted.
+
+| Milestone | Area | State |
+| --- | --- | --- |
+| M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only; no cluster crate on `main` |
+| M20 | MicroVM isolation (Firecracker) | ABI reservation and `KVM_UNAVAILABLE` hint only; needs a host with `/dev/kvm` |
+| M21 | Rootless daemon | design only; the shipped unit runs as root |
+| M23 B2–B6 | External secret backends, cache and outage handling, PKCS#11 helper | design accepted; implementation partially landed, not accepted |
+| M24 | Long-lived connections (WebSocket, SSE) | design only; no WIT interface |
+| M25–M26 | Streaming bodies and app blob storage | not started; the log and ABI keep forward-compatible placeholders |
+| M27 | Admin web interface | partial and unreleased; not wired into CI |
+| M29–M30 | Fleet API and event stream/webhooks | partial source, not accepted |
+| M31 | Security hardening (fuzzing, external review, signed releases) | signing and attestation done; fuzzing and external review open |
+| M32 | Performance at scale (cluster targets) | single-node runner and comparator exist; cluster targets unmeasured |
+| M33 | Compatibility promise | corpus and verifier exist; the promise is not in force before v0.9 |
+| M34 | Documentation and drills | surface checks pass; off-host and cluster runbooks not exercised |
+
+## Known gaps and open questions
+
+The full list is kept in the [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit); the
+strongest ones are:
+
+- **M10 criterion 4.** A real end-to-end run of the GitHub Action needs a
+  public example repository and a daemon the GitHub runners can reach.
+- **M22 criterion 3.** WASI 0.3 components cannot pass determinism and
+  identity replay until a pinned Wasmtime ships the p3 previews as stable.
+- **SQL erasure and `_subject`.** SQL rows in tables without a `_subject`
+  column belong to the turn's default subject as the brief is written, but
+  erasure only deletes rows tagged with `_subject`, so those rows survive an
+  erasure in plain text. The current implementation follows the brief as
+  written and records the gap (ADR 0005); the design decision on the
+  alternative is open.
+- **Crypto in forks is a signing oracle.** As the brief's effect table says,
+  a fork's `crypto.hmac-sha256` or `crypto.sign-ed25519` call that matches no
+  recording is computed on the host with the production key, so code deployed
+  into a fork can have arbitrary data signed with production keys; the key
+  itself never leaves the host. The proposed mitigation is a per-grant
+  `--in-forks compute|recorded` mode with a log line and a metric for every
+  fork computation; it is not implemented yet.
+- **KMS providers are verified against emulators.** OpenBao transit, AWS KMS,
+  GCP Cloud KMS and Azure Key Vault are exercised against pinned free
+  emulators, not production cloud IAM; a real-cloud run needs explicit
+  spending authorization.
+- **ACME is tested against Pebble.** There is no public domain or public
+  certificate authority in the acceptance path.
+- **Distribution licensing.** `cargo deny check licenses` finds no Rust
+  dependency conflict, but the binary distributions do not yet carry the
+  required license notices and texts, and the CLA needs review before the
+  first external contribution.
+- **External validation.** An independent external security review, a
+  production pilot and a three-node thirty-day soak are still pending; single
+  hosts, local processes and internal review do not replace them.
+- **Cluster verification.** From `v0.4.0` a release is verified on a
+  three-node cluster; that environment still has to be provisioned, which is
+  also why the M32 cluster targets are unmeasured.
+- **Single-node performance.** Committed throughput is about 7 900 turns/s
+  across actors (2 770 turns/s on a 2-vCPU test VPS) but only about 180–210
+  turns/s for one actor, below the brief's 1 000 turns/s target if it is read
+  per actor. Startup after a crash meets the 30-second target for a 1 GiB log
+  (about 19 s). See [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence).
+- **Sampling coverage.** A proposal may run in isolated mode with a small
+  sample; only the `payments-full-coverage` policy stops promote on a
+  sample, so elsewhere coverage relies on the reviewer reading
+  `summary.sample`. Whether the default policy should ask for more is open.
+- **M24 ABI choice.** The connections design leaves open whether the
+  interface is a new minor ABI or a second export within the current one, and
+  whether only the actor that accepted a connection may send on it.
+
+## How to follow progress
+
+- Releases and signed assets: the
+  [releases page](https://github.com/G-man3207/Kronik/releases).
+- The build brief's mapping to the tree: the [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit).
+- Decisions and their rationale:
+  [`docs/adr/`](https://github.com/G-man3207/Kronik/tree/main/docs/adr).
+- Continuous integration: the `ci` workflow on every push and the `nightly`
+  workflow for the crash test, deterministic simulation and long-running
+  checks; the `release` workflow builds and attests release archives.
+- Performance methodology, measurements and current targets:
+  [`docs/perf.md`](https://github.com/G-man3207/Kronik/blob/main/docs/perf.md) and the
+  [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence) page.
+- The five M0 spike summaries and their measurements: [M0 spikes](https://github.com/G-man3207/Kronik/wiki/Spikes).
