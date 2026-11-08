@@ -1,9 +1,12 @@
 # Project status
 
 Kronik is pre-alpha. It is not ready for production, and interfaces may still
-change between releases. [`v0.4.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.0)
-is the latest release and the first one with GitHub OIDC/Sigstore attested
-archives; the `main` branch is an unreleased `0.4.1-dev` line.
+change between releases. [`v0.4.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.1)
+is the latest release: a patch on the attested line that `v0.4.0` opened, fixing a
+security issue in `kronik restore` (advisory
+[GHSA-f9xv-7cmm-95v6](https://github.com/G-man3207/Kronik/security/advisories/GHSA-f9xv-7cmm-95v6))
+and the restart, retention, erasure, audit-export and upgrade-check defects found since.
+The `main` branch is the unreleased `0.5.0-dev` line.
 
 ## Releases
 
@@ -12,12 +15,15 @@ archives; the `main` branch is an unreleased `0.4.1-dev` line.
 | [`v0.1.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.1.0) | Durable turns, effects and capabilities, fork, replay and behavior diff with policy and approvals, proposals that span several actors, the TypeScript and Rust SDKs, the JSON API and MCP server, operations on a VPS, foreign actors in gVisor, privacy mode |
 | [`v0.3.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.3.0) | Python and Go SDKs, the CLI against a remote API, watch and preview forks, effect simulators, rollback via replay, foreign actors copied into forks |
 | [`v0.4.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.0) | Standard `fetch` through `wasi:http`, OpenTelemetry traces with a complete verifiable audit export, KMS-wrapped master key (OpenBao/AWS/GCP/Azure), Wasmtime 50.0.1, and crash-path hardening: atomic secret-catalogue publication, paced rate windows, restart-safe custody |
+| [`v0.4.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.1) | Patch release: `kronik restore` validates the manifest paths and the component names it takes from the snapshot bucket; restarts no longer grow with the log, nor stop on one whose retention compacted past an idle SQL actor; erasure no longer strands scrubbed reads at 503; the audit export and its followers recover at once from an overtaking configuration commit. Engine `kronik-0.4.1+wasmtime-50.0.1` |
 
-`v0.4.0` ships static musl archives for x86_64 and aarch64 with `install.sh`,
-`SHA256SUMS`, CycloneDX SBOMs and two-build byte-equality evidence
+`v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
+`install.sh`, `SHA256SUMS`, CycloneDX SBOMs and two-build byte-equality evidence
 (`reproducibility.json`); `install.sh` verifies each archive's attestation and
 refuses unsigned ones. The historical `v0.1.0` and `v0.3.0` releases are
-unsigned, and current consumers intentionally refuse their archives.
+unsigned, and current consumers intentionally refuse their archives. `v0.4.1`
+changes the engine id, so data written by an earlier release needs a passing
+`kronik upgrade check` with it before the first start.
 
 There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`; M10's fourth
 criterion (a real public GitHub Actions run) remains open, so the release is
@@ -61,8 +67,8 @@ partially landed source, but none of the remaining milestones is accepted.
 | Milestone | Area | State |
 | --- | --- | --- |
 | M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only; no cluster crate on `main` |
-| M20 | MicroVM isolation (Firecracker) | ABI reservation and `KVM_UNAVAILABLE` hint only; needs a host with `/dev/kvm` |
-| M21 | Rootless daemon | design only; the shipped unit runs as root |
+| M20 | MicroVM isolation (Firecracker) | ABI reservation and `KVM_UNAVAILABLE` hint only on `main`; the series on branch `isolation` is **experimental** and waits for a real boot on a host with `/dev/kvm` (hardware expected the week of 13 Nov) |
+| M21 | Rootless daemon | design only on `main`; the `isolation` series has `serve --init --rootless` and is **opt-in and experimental** - the Debian proof exists, the Ubuntu 24.04/AppArmor proof (R1) and the ADR ratifications do not, so the shipped unit still runs as root |
 | M23 B2–B6 | External secret backends, cache and outage handling, PKCS#11 helper | design accepted; implementation partially landed, not accepted |
 | M24 | Long-lived connections (WebSocket, SSE) | design only; no WIT interface |
 | M25–M26 | Streaming bodies and app blob storage | not started; the log and ABI keep forward-compatible placeholders |
