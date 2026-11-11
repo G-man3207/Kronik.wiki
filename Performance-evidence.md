@@ -42,9 +42,11 @@ one actor) took 45.9 s on the development machine and 58.4 s on the VPS.
 
 Against the build brief's targets:
 
-- **1 000 committed turns/s for the Rust counter with group commit:** met
-  across actors — about 7 900 turns/s on the development machine and 2 770
-  turns/s on the 2-vCPU VPS. Not met for a single actor, which commits about
+- **1 000 committed turns/s for the Rust counter with group commit:** the
+  target is across actors, not per actor, and it is met
+  ([ADR 0111](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0111-cross-actor-throughput.md))
+  — about 7 900 turns/s on the development machine and 2 770 turns/s on the
+  2-vCPU VPS. The per-actor rate is not a gate. One actor commits about
   180–210 turns/s; each turn waits for the group-commit window, one fsync and
   the apply before the actor's next turn starts.
 - **Gateway p99 below 25 ms at 200 req/s:** met — 11.8 ms on the development

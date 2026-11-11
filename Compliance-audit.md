@@ -7,8 +7,9 @@ as the [English](https://github.com/G-man3207/Kronik/wiki/Build-Brief) and
 wiki pages; the criteria are its checkbox lists in the milestones, the v0.1
 definition of done, the later releases and the v1.0 definition of done.
 
-- **Snapshot:** the `v0.4.0` release (2026-11-03). `main` is the unreleased
-  `0.4.1-dev` line.
+- **Snapshot:** this page describes the `v0.4.0` release (2026-11-03), not
+  current `main`. Current `main` is the unreleased `0.5.0-dev` line, and
+  `v0.4.1` is a later release.
 - **Method:** a static read of the tree — code, tests, scripts, fixtures,
   docs and ADRs — mapping each criterion to the artifacts that implement or
   prove it. No network access and no cloud, VPS, browser, KMS/HSM or
@@ -144,9 +145,10 @@ production-pilot feedback are unverifiable from the repository.
 5. **The restore demo is a one-host simulation (M6.5, deviated).**
    `demo/vps-restore.sh` runs two data directories and one bucket on one VPS
    and says so; the brief's destroyed-VPS scenario is not demonstrated.
-6. **The 10 000-request identity replay is not run by repository CI
-   (M3.2, partial).** The test is marked `#[ignore]`, and no script or
-   workflow invokes `--ignored`. The only evidence that it ran is external.
+6. **The 10 000-request identity replay is not part of the `ci` workflow
+   (M3.2).** The test is marked `#[ignore]`. `scripts/acceptance-m3.sh`
+   runs it with `--include-ignored`. A search for `--ignored` does not
+   find that script.
 7. **`Deployment.effective_lsn` is never populated (M9.2, partial).** Every
    writer stores 0, which the design defines as "its own LSN". The ordering
    guarantee is enforced by a switch gate, but a client or auditor cannot
@@ -187,7 +189,7 @@ git rev-parse HEAD          # the checkout used for the audit
 git tag --list              # v0.1.0, v0.3.0, v0.4.0
 ls crates                   # no kronik-cluster, no kronik-blob
 ls docs/adr                 # the decision records cited above
-grep -rn -- '--ignored' scripts/ .github/   # no match: the 10k replay is not invoked
+grep -n -- '--include-ignored' scripts/acceptance-m3.sh  # runs the ignored identity replay
 ```
 
 Build and test the workspace (needs the toolchain pinned in

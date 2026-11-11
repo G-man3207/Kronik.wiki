@@ -45,7 +45,7 @@ evidence is mapped criterion by criterion in the
 | M3 | Fork, replay and behavior diff | done (`v0.1.0`) |
 | M4 | TypeScript SDK | done (`v0.1.0`) |
 | M5 | Policy, API and MCP | done (`v0.1.0`) |
-| M6 | Operations on a VPS | done (`v0.1.0`) |
+| M6 | Operations on a VPS | done except the destroyed-VPS demonstration (`v0.1.0`) |
 | M7 | Foreign actors in gVisor | done (`v0.1.0`) |
 | M8 | Privacy mode | done (`v0.1.0`) |
 | M9 | System proposals | done (`v0.3.0`) |
@@ -88,39 +88,47 @@ strongest ones are:
   public example repository and a daemon the GitHub runners can reach.
 - **M22 criterion 3.** WASI 0.3 components cannot pass determinism and
   identity replay until a pinned Wasmtime ships the p3 previews as stable.
-- **SQL erasure and `_subject`.** SQL rows in tables without a `_subject`
-  column belong to the turn's default subject as the brief is written, but
-  erasure only deletes rows tagged with `_subject`, so those rows survive an
-  erasure in plain text. The current implementation follows the brief as
-  written and records the gap (ADR 0005); the design decision on the
-  alternative is open.
-- **Crypto in forks is a signing oracle.** As the brief's effect table says,
-  a fork's `crypto.hmac-sha256` or `crypto.sign-ed25519` call that matches no
-  recording is computed on the host with the production key, so code deployed
-  into a fork can have arbitrary data signed with production keys; the key
-  itself never leaves the host. The proposed mitigation is a per-grant
-  `--in-forks compute|recorded` mode with a log line and a metric for every
-  fork computation; it is not implemented yet.
+- **Destroyed-VPS demonstration.** `demo/vps-restore.sh` runs two data
+  directories and one bucket on one machine and says so; it does not destroy
+  a host or restore onto a second one, so it is not a pass of that criterion.
+- **SQL erasure and `_subject`.** Decided
+  ([ADR 0005](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0005-sql-state.md)
+  §6, option B): a turn with a default subject may only write tables that
+  have a `_subject` column. A write to a table without that column fails
+  the turn with `subjects/table-without-subject` and names the table. Turns
+  without a subject may still write anywhere. Old rows in tables without
+  `_subject`, or with a NULL `_subject`, belong to nobody and survive
+  erasure; they are not rewritten. Erasure of rows that have a `_subject`
+  value is unchanged.
+- **Crypto in forks.** An unmatched `crypto.hmac-sha256` or
+  `crypto.sign-ed25519` is computed on the host only when that grant's
+  in-forks mode is `compute`
+  ([ADR 0112](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0112-fork-crypto-grant-mode.md)).
+  Grants written before the field stay `compute`. A new grant is `recorded`
+  unless the operator passes `--in-forks compute`; `recorded` denies an
+  unmatched call and does not compute. A computation is a log line and a
+  metric. The key never leaves the host.
 - **KMS providers are verified against emulators.** OpenBao transit, AWS KMS,
   GCP Cloud KMS and Azure Key Vault are exercised against pinned free
   emulators, not production cloud IAM; a real-cloud run needs explicit
   spending authorization.
 - **ACME is tested against Pebble.** There is no public domain or public
   certificate authority in the acceptance path.
-- **Distribution licensing.** `cargo deny check licenses` finds no Rust
-  dependency conflict, but the binary distributions do not yet carry the
-  required license notices and texts, and the CLA needs review before the
-  first external contribution.
+- **Distribution licensing.** Current packaging and the published `v0.4.1`
+  musl archive include `LICENSE`, `NOTICE`, and `THIRD_PARTY_LICENSES.txt`.
+- **CLA.** The CLA needs review before the first external contribution.
 - **External validation.** An independent external security review, a
   production pilot and a three-node thirty-day soak are still pending; single
   hosts, local processes and internal review do not replace them.
 - **Cluster verification.** From `v0.4.0` a release is verified on a
   three-node cluster; that environment still has to be provisioned, which is
   also why the M32 cluster targets are unmeasured.
-- **Single-node performance.** Committed throughput is about 7 900 turns/s
-  across actors (2 770 turns/s on a 2-vCPU test VPS) but only about 180–210
-  turns/s for one actor, below the brief's 1 000 turns/s target if it is read
-  per actor. Startup after a crash meets the 30-second target for a 1 GiB log
+- **Single-node performance.** Committed throughput meets the brief's
+  1 000 turns/s target across actors, not per actor (about 7 900 turns/s on
+  the development machine and 2 770 turns/s on a 2-vCPU test VPS); the
+  per-actor rate (about 180–210 turns/s) is not a gate
+  ([ADR 0111](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0111-cross-actor-throughput.md)).
+  Startup after a crash meets the 30-second target for a 1 GiB log
   (about 19 s). See [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence).
 - **Sampling coverage.** A proposal may run in isolated mode with a small
   sample; only the `payments-full-coverage` policy stops promote on a
@@ -137,9 +145,12 @@ strongest ones are:
 - The build brief's mapping to the tree: the [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit).
 - Decisions and their rationale:
   [`docs/adr/`](https://github.com/G-man3207/Kronik/tree/main/docs/adr).
-- Continuous integration: the `ci` workflow on every push and the `nightly`
-  workflow for the crash test, deterministic simulation and long-running
-  checks; the `release` workflow builds and attests release archives.
+- The CI and nightly GitHub workflows start only when someone runs them
+  (`workflow_dispatch`). A push or pull request does not. The nightly workflow
+  adds what is too slow for an ordinary CI run: a crash test of 1,000 `kill -9`
+  cycles, deterministic simulation with 10,000 seeds over every workload and a
+  million-step run, and the release build. One manual run starts every one of
+  those jobs; the same commands run locally. The release workflow is manual.
 - Performance methodology, measurements and current targets:
   [`docs/perf.md`](https://github.com/G-man3207/Kronik/blob/main/docs/perf.md) and the
   [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence) page.
