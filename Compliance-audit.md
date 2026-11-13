@@ -185,21 +185,29 @@ for the static part.
 ```sh
 git clone https://github.com/G-man3207/Kronik.git
 cd Kronik
+git checkout v0.4.0         # the snapshot this page describes
 git rev-parse HEAD          # the checkout used for the audit
-git tag --list              # v0.1.0, v0.3.0, v0.4.0
+git tag --list              # v0.1.0, v0.3.0, v0.4.0 and v0.4.1 (v0.4.1 is later than this audit)
 ls crates                   # no kronik-cluster, no kronik-blob
 ls docs/adr                 # the decision records cited above
 grep -n -- '--include-ignored' scripts/acceptance-m3.sh  # runs the ignored identity replay
 ```
 
-Build and test the workspace (needs the toolchain pinned in
-`rust-toolchain.toml`; some targets need Docker, `runsc`, `libfaketime`,
-S3 credentials or a prepared Python OIDC runtime and skip without them):
+Build and test the workspace. It needs the toolchain pinned in
+`rust-toolchain.toml` and, first, the pinned Python runtime of the OIDC tests
+from `CONTRIBUTING.md`: the API mutation and CLI audit tests fail without it;
+they do not skip. The foreign-actor tests need root, gVisor's `runsc` and the
+example images (`scripts/build-foreign-examples.sh`, with Docker) and skip
+with a message without them. No `cargo test` needs S3 credentials.
 
 ```sh
+python3 -m venv target/oidc-test-python
+target/oidc-test-python/bin/python3 -m pip install --only-binary=:all: \
+    -r scripts/requirements-oidc-tests.txt
+export KRONIK_TEST_PYTHON="$PWD/target/oidc-test-python/bin/python3"
 cargo build --workspace --locked
 cargo test --workspace --locked --no-fail-fast
-scripts/ci.sh               # the same steps CI runs
+scripts/ci.sh               # CI's steps; prerequisites in CONTRIBUTING.md
 ```
 
 Run the single-node benchmark and the regression comparator (the comparator
@@ -219,11 +227,14 @@ python3 scripts/benchmark-single-node.py \
 python3 scripts/check-performance.py BASELINE.json CANDIDATE.json
 ```
 
-Check the generated documentation surface and the compatibility corpus:
+Check the generated documentation surface and the compatibility corpus (the
+second needs a free local port and a work directory that does not exist yet):
 
 ```sh
-python3 scripts/check-doc-surface.py
-python3 scripts/verify-compatibility.py
+python3 scripts/check-doc-surface.py --binary target/debug/kronik
+python3 scripts/verify-compatibility.py --index tests/compatibility/releases.json \
+    --binary target/debug/kronik --revision "$(git rev-parse HEAD)" \
+    --workdir /var/tmp/kronik-compatibility-check --port 47831
 ```
 
 The tests that need an external environment (gVisor foreign actors, S3

@@ -6,7 +6,10 @@ is the latest release: a patch on the attested line that `v0.4.0` opened, fixing
 security issue in `kronik restore` (advisory
 [GHSA-f9xv-7cmm-95v6](https://github.com/G-man3207/Kronik/security/advisories/GHSA-f9xv-7cmm-95v6))
 and the restart, retention, erasure, audit-export and upgrade-check defects found since.
-The `main` branch is the unreleased `0.5.0-dev` line.
+The `main` branch is the unreleased `0.5.0-dev` line. v0.5.0 is the brief's
+"Isolation, standards and web" release (M20–M26); its state is below, and the
+findings of the implementation audit of 2026-11-12 are tracked in
+[#25](https://github.com/G-man3207/Kronik/issues/25).
 
 ## Releases
 
@@ -39,7 +42,7 @@ evidence is mapped criterion by criterion in the
 
 | Milestone | Area | State |
 | --- | --- | --- |
-| M0 | Repository and spikes | done (tag `v0.0.0`) |
+| M0 | Repository and spikes | done (before the public history; no tag) |
 | M1 | Durable turns on one node | done (`v0.1.0`) |
 | M2 | Effects and capabilities | done (`v0.1.0`) |
 | M3 | Fork, replay and behavior diff | done (`v0.1.0`) |
@@ -56,7 +59,7 @@ evidence is mapped criterion by criterion in the
 | M14 | Foreign actors in forks | done (`v0.3.0`) |
 | M15 | Python and Go SDKs | done (`v0.3.0`) |
 | M22 | WASI 0.3 and `wasi:http` | done except criterion 3 |
-| M23 | Key and secret backends | B1 custody done (`v0.4.0`); B2–B6 open |
+| M23 | Key and secret backends | B1 custody done (`v0.4.0`); B2–B6 on `main`, see below |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
 
 ## Remaining work
@@ -67,11 +70,11 @@ partially landed source, but none of the remaining milestones is accepted.
 | Milestone | Area | State |
 | --- | --- | --- |
 | M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only; no cluster crate on `main` |
-| M20 | MicroVM isolation (Firecracker) | ABI reservation and `KVM_UNAVAILABLE` hint only on `main`; the series on branch `isolation` is **experimental** and waits for a real boot on a host with `/dev/kvm` (hardware expected the week of 13 Nov) |
-| M21 | Rootless daemon | design only on `main`; the `isolation` series has `serve --init --rootless` and is **opt-in and experimental** - the Debian proof exists, the Ubuntu 24.04/AppArmor proof (R1) and the ADR ratifications do not, so the shipped unit still runs as root |
-| M23 B2–B6 | External secret backends, cache and outage handling, PKCS#11 helper | design accepted; implementation partially landed, not accepted |
-| M24 | Long-lived connections (WebSocket, SSE) | design only; no WIT interface |
-| M25–M26 | Streaming bodies and app blob storage | not started; the log and ABI keep forward-compatible placeholders |
+| M20 | MicroVM isolation (Firecracker) | on branch `isolation`, **opt-in and experimental**; without `/dev/kvm` an add answers `KVM_UNAVAILABLE` with the gVisor suggestion (tested). The real-boot, vsock, no-network, snapshot-fork and graceful-stop proofs run in a manually dispatched workflow on GitHub-hosted runners with KVM (`isolation.yml`); they have not run yet. ADRs 0095–0096 stay Proposed |
+| M21 | Rootless daemon | on branch `isolation`: `serve --init --rootless`, the nonroot unit and `runsc` as root of a pinned user namespace. The maintainers ratified that deviation from the brief's `runsc --rootless` on 2026-11-13 (ADRs 0060–0065 Accepted). The installed-fixture, hostile-actor and Ubuntu 24.04/AppArmor (R1) proofs run in the same workflow and have not run yet; a bounded hostile-actor test runs in CI's `foreign` step. The root service stays the default until the proofs pass |
+| M23 B2–B6 | External secret backends, cache and outage handling, PKCS#11 helper | on `main`: criteria 2 and 3 ran against OpenBao (token and AppRole), moto (AWS Secrets Manager) and GCP/Azure emulators (`scripts/e2e-secrets.sh`), the PKCS#11 helper against SoftHSM2 with development builds (`scripts/e2e-pkcs11.sh`), and the DST scenarios "one allocator" and "secret outage" pass; runs against real clouds and with release artifacts are not done |
+| M24 | Long-lived connections (WebSocket, SSE) | design accepted 2026-11-13 (ADRs 0113–0116: the additive `kronik:actor@0.1.1` ABI, owner-only sending); implementation in progress |
+| M25–M26 | Streaming bodies and app blob storage | designs accepted 2026-11-13 (ADRs 0117–0122, including the sealed-blob identity); implementation in progress |
 | M27 | Admin web interface | partial and unreleased; not wired into CI |
 | M29–M30 | Fleet API and event stream/webhooks | partial source, not accepted |
 | M31 | Security hardening (fuzzing, external review, signed releases) | signing and attestation done; fuzzing and external review open |
@@ -134,9 +137,15 @@ strongest ones are:
   sample; only the `payments-full-coverage` policy stops promote on a
   sample, so elsewhere coverage relies on the reviewer reading
   `summary.sample`. Whether the default policy should ask for more is open.
-- **M24 ABI choice.** The connections design leaves open whether the
-  interface is a new minor ABI or a second export within the current one, and
-  whether only the actor that accepted a connection may send on it.
+- **M24 ABI choice.** Decided on 2026-11-13: v0.5 adds interfaces to
+  `kronik:actor@0.1.1` without changing existing ones, connection events
+  arrive through an optional `connection-handler` export
+  ([ADR 0113](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0113-v05-actor-abi.md)),
+  and only the actor that accepted a live connection may send on it
+  ([ADR 0114](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0114-only-the-accepting-actor-sends.md)).
+- **M22 criterion 3.** `scripts/check-wasi-p3-gate.py` on 2026-11-13: the
+  gate is still closed (the newest Wasmtime release, 50, still marks its p3
+  modules experimental and does not list WASIp3 at tier 1 or 2).
 
 ## How to follow progress
 

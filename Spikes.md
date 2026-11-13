@@ -13,7 +13,9 @@ answer became an architecture decision record:
 | E | Can a guest's SQL in a savepoint be captured as a changeset and re-applied deterministically, and how should the state be stored? | [0005](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0005-sql-state.md) |
 
 The spikes were standalone projects with their own lockfiles, excluded from
-the Cargo workspace, and they were archived once M0 closed (tag `v0.0.0`).
+the Cargo workspace, and they were archived once M0 closed. M0 closed before
+the repository's public history, which starts with the first v0.1.0 release
+candidate (ac93821c, 2026-10-28); its `v0.0.0` tag was never published.
 The original spike code is not part of the public repository; the decisions
 and measurements below are carried forward in the ADRs and the production
 crates.
