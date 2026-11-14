@@ -8,8 +8,8 @@ security issue in `kronik restore` (advisory
 and the restart, retention, erasure, audit-export and upgrade-check defects found since.
 The `main` branch is the unreleased `0.5.0-dev` line. v0.5.0 is the brief's
 "Isolation, standards and web" release (M20–M26); its state is below, and the
-findings of the implementation audit of 2026-11-12 are tracked in
-[#25](https://github.com/G-man3207/Kronik/issues/25).
+findings of the implementation audit of 2026-11-12 are all resolved on `main`
+(see [#25](https://github.com/G-man3207/Kronik/issues/25), closed 2026-11-14).
 
 ## Releases
 
@@ -59,7 +59,7 @@ evidence is mapped criterion by criterion in the
 | M14 | Foreign actors in forks | done (`v0.3.0`) |
 | M15 | Python and Go SDKs | done (`v0.3.0`) |
 | M22 | WASI 0.3 and `wasi:http` | done except criterion 3 |
-| M23 | Key and secret backends | B1 custody done (`v0.4.0`); B2–B6 on `main`, see below |
+| M23 | Key and secret backends | done on `main` (B1 in `v0.4.0`; B2–B6 for `v0.5.0`), see below |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
 
 ## Remaining work
@@ -70,11 +70,11 @@ partially landed source, but none of the remaining milestones is accepted.
 | Milestone | Area | State |
 | --- | --- | --- |
 | M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only; no cluster crate on `main` |
-| M20 | MicroVM isolation (Firecracker) | on branch `isolation`, **opt-in and experimental**; without `/dev/kvm` an add answers `KVM_UNAVAILABLE` with the gVisor suggestion (tested). The real-boot, vsock, no-network, snapshot-fork and graceful-stop proofs run in a manually dispatched workflow on GitHub-hosted runners with KVM (`isolation.yml`); they have not run yet. ADRs 0095–0096 stay Proposed |
-| M21 | Rootless daemon | on branch `isolation`: `serve --init --rootless`, the nonroot unit and `runsc` as root of a pinned user namespace. The maintainers ratified that deviation from the brief's `runsc --rootless` on 2026-11-13 (ADRs 0060–0065 Accepted). The installed-fixture, hostile-actor and Ubuntu 24.04/AppArmor (R1) proofs run in the same workflow and have not run yet; a bounded hostile-actor test runs in CI's `foreign` step. The root service stays the default until the proofs pass |
-| M23 B2–B6 | External secret backends, cache and outage handling, PKCS#11 helper | on `main`: criteria 2 and 3 ran against OpenBao (token and AppRole), moto (AWS Secrets Manager) and GCP/Azure emulators (`scripts/e2e-secrets.sh`), the PKCS#11 helper against SoftHSM2 with development builds (`scripts/e2e-pkcs11.sh`), and the DST scenarios "one allocator" and "secret outage" pass; runs against real clouds and with release artifacts are not done |
-| M24 | Long-lived connections (WebSocket, SSE) | design accepted 2026-11-13 (ADRs 0113–0116: the additive `kronik:actor@0.1.1` ABI, owner-only sending); implementation in progress |
-| M25–M26 | Streaming bodies and app blob storage | designs accepted 2026-11-13 (ADRs 0117–0122, including the sealed-blob identity); implementation in progress |
+| M20 | MicroVM isolation (Firecracker) | on `main` since 2026-11-14, **opt-in and experimental**; without `/dev/kvm` an add answers `KVM_UNAVAILABLE` with the gVisor suggestion (tested). The real-boot, vsock, no-network, snapshot-fork and graceful-stop proofs run in the manually dispatched `isolation.yml` on GitHub-hosted runners with KVM; the first run failed while building the pinned tool bundle and is being worked on. ADRs 0095–0096 stay Proposed |
+| M21 | Rootless daemon | on `main` since 2026-11-14: `serve --init --rootless`, the nonroot unit and `runsc` as root of a pinned user namespace (the deviation from the brief's `runsc --rootless` the maintainers ratified on 2026-11-13; ADRs 0060–0065 Accepted). A bounded hostile-actor test runs in CI's `foreign` step. The installed-fixture, full hostile-actor and Ubuntu 24.04/AppArmor (R1) proofs run in `isolation.yml` and do not pass yet; an independent security review found no path to host root and a few hardening items being fixed. The root service stays the default until the proofs pass |
+| M23 B2–B6 | External secret backends, cache and outage handling, PKCS#11 helper | done on `main`: criteria 2 and 3 ran against OpenBao (token and AppRole), moto (AWS Secrets Manager) and GCP/Azure emulators (`scripts/e2e-secrets.sh`), the PKCS#11 helper against SoftHSM2 with development builds (`scripts/e2e-pkcs11.sh`), and the DST scenarios "one allocator" and "secret outage" pass. A recorded external version the backend later destroys is scrubbed from an encrypted scrub-only copy ([ADR 0142](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0142-scrub-only-copies-of-external-secret-versions.md)). Runs against real clouds and with release artifacts are not done |
+| M24 | Long-lived connections (WebSocket, SSE) | design accepted 2026-11-13 (ADRs 0113–0116: the additive `kronik:actor@0.1.1` ABI, owner-only sending of live connections); on branch `m24`: WIT, log format, state, turn path, hub, WebSocket and SSE gateway, the four SDKs and `chat-ts`; an independent review's denial-of-service findings are being fixed; send-now, replay/diff, API and DST in progress |
+| M25–M26 | Streaming bodies and app blob storage | designs accepted 2026-11-13 (ADRs 0117–0122, including the sealed-blob identity); on branch `blobs`: the blob store, per-subject keys, the `blobs` WIT, the runtime and scheduler wiring and streaming effects (M25 B1–B7); an independent review's resource findings are being fixed; uploads, forks, collection and shipping in progress |
 | M27 | Admin web interface | partial and unreleased; not wired into CI |
 | M29–M30 | Fleet API and event stream/webhooks | partial source, not accepted |
 | M31 | Security hardening (fuzzing, external review, signed releases) | signing and attestation done; fuzzing and external review open |
@@ -103,6 +103,9 @@ strongest ones are:
   `_subject`, or with a NULL `_subject`, belong to nobody and survive
   erasure; they are not rewritten. Erasure of rows that have a `_subject`
   value is unchanged.
+- **`--no-pii` and numbers.** Decided on 2026-11-13 (#70): `--no-pii` forks
+  pseudonymize text and blob SQL cells only; INTEGER and REAL cells reach the
+  fork's guest unchanged. Store numeric personal data as TEXT.
 - **Crypto in forks.** An unmatched `crypto.hmac-sha256` or
   `crypto.sign-ed25519` is computed on the host only when that grant's
   in-forks mode is `compute`
