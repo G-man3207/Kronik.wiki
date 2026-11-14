@@ -8,7 +8,7 @@ wiki pages; the criteria are its checkbox lists in the milestones, the v0.1
 definition of done, the later releases and the v1.0 definition of done.
 
 - **Snapshot:** this page describes `main` on 2026-11-14 at commit
-  `f725254a`, the release preparation of `v0.5.0`. The blob track (M25–M26)
+  `7e87e5ce`, the release preparation of `v0.5.0`. The blob track (M25–M26)
   is not on `main` at this commit; its rows describe `main`, and the
   [branch status](#work-on-branches) says what exists elsewhere. The
   previous version of this page described the `v0.4.0` release.
@@ -16,8 +16,9 @@ definition of done, the later releases and the v1.0 definition of done.
   docs and ADRs — mapping each criterion to the artifacts that implement or
   prove it. Unlike the `v0.4.0` audit, this one also read the hosted workflow
   runs that the project cites, through GitHub's API: the `ci` run on the
-  snapshot's commit and the runs of the manual `isolation` workflow,
-  including their evidence artifacts. No KVM host, VPS, cloud account, KMS,
+  snapshot's commit ([run 43615388061](https://github.com/G-man3207/Kronik/actions/runs/43615388061)) and the runs of the manual `isolation`
+  workflow, including the one on the snapshot's commit ([run 43617646807](https://github.com/G-man3207/Kronik/actions/runs/43617646807)),
+  with their evidence artifacts. No KVM host, VPS, cloud account, KMS,
   HSM or browser was used by the auditor.
 - **Nature of the verdicts:** they are *implementation* verdicts. They say
   whether a first-party artifact for the criterion exists in the tree and
@@ -60,14 +61,15 @@ service (M21), the external secret backends (M23 B2–B6) and long-lived
 connections (M24). The 36 absent later-milestone criteria are the cluster
 track (M16–M19, 16 criteria), the blob track (M25–M26, 18 criteria, on
 branches), WASI 0.3 (M22, 1) and fuzzing (M31, 1). The M20 and M21 proofs
-need KVM, root and systemd; they ran on GitHub-hosted runners in the manual
-`isolation` workflow, not in the `ci` workflow and not on bare metal.
+need KVM, root and systemd; they ran on the snapshot's commit on
+GitHub-hosted runners in the manual `isolation` workflow, not in the `ci`
+workflow and not on bare metal.
 
 ### Changes since the `v0.4.0` audit
 
 | Criterion | `v0.4.0` | Now | Why |
 | --- | --- | --- | --- |
-| M0.2 CI green | partial | implemented | The `ci` workflow passed every job on the snapshot's commit ([run 43606274363](https://github.com/G-man3207/Kronik/actions/runs/43606274363)); it is a hosted, manually started run (ADR 0110). |
+| M0.2 CI green | partial | implemented | The `ci` workflow passed every job on the snapshot's commit ([run 43615388061](https://github.com/G-man3207/Kronik/actions/runs/43615388061)); it is a hosted, manually started run (ADR 0110). |
 | M20 (3) | 1 partial, 2 absent | 3 implemented | Firecracker level on `main`, proven on hosted runners with nested KVM. |
 | M21 (2) | 1 partial, 1 absent | 2 implemented | Nonroot service on `main`; demos without root proven on hosted runners; a bounded hostile-actor test in CI. |
 | M23 (3) | 3 partial | 2 implemented, 1 partial | B2–B6 on `main`: criteria 2 and 3 have tests in CI with a real daemon and a fake OpenBao server. Criterion 1 (the master key in a KMS) stays partial: in-process fakes and emulators still stand in for every KMS. |
@@ -122,8 +124,8 @@ M27, M31–M34 and the v1.0 rows); their verdicts did not change.
 | M17 Placement and relocation | 3 | 3 absent | No cluster crate or node CLI; design only. |
 | M18 Cluster forks and distributed replay | 3 | 3 absent | No multi-shard replay path; data-model groundwork only. |
 | M19 Rolling upgrades | 2 | 2 absent | Single-node `upgrade check` exists; no cluster rolling upgrade. |
-| M20 MicroVM isolation | 3 | 3 implemented (hosted runners only) | `isolation = "microvm"`: an ext4 root, a pinned Firecracker 1.17.0 and Linux 6.18.25 guest, calls over vsock, no network device, full-snapshot checkpoints and sandbox forks (ADRs 0095, 0096, accepted 2026-11-14). The refusal without KVM (`KVM_UNAVAILABLE` with the gVisor hint, nothing declared) is tested by `microvm_admission.rs` and `foreign.rs` on a host without `/dev/kvm`; GitHub's runners have `/dev/kvm`, so in the `ci` workflow those tests take their other branch and no workflow exercises the refusal itself (the doctor's KVM check is unit-tested independently of the host). Everything that needs KVM was proven only in the manual `isolation` workflow on GitHub-hosted Ubuntu 24.04 virtual machines with nested KVM, on an AMD host and on an Intel host; not on bare metal or aarch64. Opt-in; gVisor stays the default. |
-| M21 Rootless daemon | 2 | 2 implemented (criterion 1 on hosted runners only) | `kronik serve --init --rootless` installs the nonroot service (ADRs 0060–0065). Criterion 1 (the v0.1 demos without root) was proven only in the manual `isolation` workflow, on hosted Ubuntu 24.04 VMs with AppArmor's user-namespace restriction active and lifted. Criterion 2's hostile actor runs in CI's `foreign` job (`a_hostile_actor_reaches_nothing_of_the_host_or_its_neighbour`, under the root daemon, bounded); the full version, under the nonroot service, runs in the `isolation` workflow. `runsc` runs as root of a pinned user namespace rather than `runsc --rootless` (ADR 0061, a deviation the maintainers ratified on 2026-11-13; it concerns a milestone bullet, not a counted criterion). The root service stays the default. |
+| M20 MicroVM isolation | 3 | 3 implemented (hosted runners only) | `isolation = "microvm"`: an ext4 root, a pinned Firecracker 1.17.0 and Linux 6.18.25 guest, calls over vsock, no network device, full-snapshot checkpoints and sandbox forks (ADRs 0095, 0096, accepted 2026-11-14). The refusal without KVM (`KVM_UNAVAILABLE` with the gVisor hint, nothing declared) is tested on every `ci` run by `microvm_admission.rs`, which hides the runner's `/dev/kvm` from a debug build of the daemon (`KRONIK_TEST_KVM_DEVICE`; release builds ignore it). Everything that needs KVM was proven only in the manual `isolation` workflow on GitHub-hosted Ubuntu 24.04 virtual machines with nested KVM: on the snapshot's commit ([run 43617646807](https://github.com/G-man3207/Kronik/actions/runs/43617646807), an AMD host) and before it landed on an Intel host; not on bare metal or aarch64. Opt-in; gVisor stays the default. |
+| M21 Rootless daemon | 2 | 2 implemented (criterion 1 on hosted runners only) | `kronik serve --init --rootless` installs the nonroot service (ADRs 0060–0065). Criterion 1 (the v0.1 demos without root) was proven only in the manual `isolation` workflow, on hosted Ubuntu 24.04 VMs with AppArmor's user-namespace restriction active and lifted: on the snapshot's commit ([run 43617646807](https://github.com/G-man3207/Kronik/actions/runs/43617646807), Intel hosts) and before it landed on AMD hosts. Criterion 2's hostile actor runs in CI's `foreign` job (`a_hostile_actor_reaches_nothing_of_the_host_or_its_neighbour`, under the root daemon, bounded); the full version, under the nonroot service, runs in the `isolation` workflow. `runsc` runs as root of a pinned user namespace rather than `runsc --rootless` (ADR 0061, a deviation the maintainers ratified on 2026-11-13; it concerns a milestone bullet, not a counted criterion). The root service stays the default. |
 | M22 WASI 0.3 and `wasi:http` | 3 | 2 implemented, 1 absent | `fetch` through the effect layer and secret headers are implemented; WASI 0.3 is blocked on the pinned Wasmtime (by the project status page, `scripts/check-wasi-p3-gate.py` reported the gate closed on 2026-11-13). |
 | M23 Key and secret backends | 3 | 2 implemented, 1 partial | B1 KMS custody and B2–B6 external backends, cache and PKCS#11 helper are on `main`. Criteria 2 and 3 are tested in CI against a fake OpenBao server with a real daemon (`crates/kronik/tests/secret_backends.rs`). Criterion 1 (partial) is tested in CI only against an in-process fake KMS (`key_source/tests.rs`); real provider APIs were exercised only against pinned emulators and SoftHSM2, by scripts no workflow runs (`scripts/e2e-keys.sh`, `e2e-secrets.sh`, `e2e-cloud-secrets.sh`, `e2e-pkcs11.sh`), never against a real cloud KMS or a physical HSM. |
 | M24 Long-lived connections | 4 | 3 implemented, 1 partial | WebSocket and SSE (ADRs 0113–0116, `kronik:actor@0.1.1`). In CI: identity replay of a recorded session and changed frames (`kronik-fork/tests/connections.rs`), a crash after `send-now` (`kronik-sched/tests/connections.rs`, `kill_connections.rs`), and the restart close 1012 with reconnecting clients (`crates/kronik/tests/connections.rs`). Criterion 1 is defined on the test VPS: `scripts/acceptance-m24.sh load` exists, and by the project status page a run with 1,000 clients on 2 CPUs delivered every message with p99 under 250 ms; its steady-state memory condition is not settled, no workflow runs it, and no result is recorded in `docs/perf.md`. |
@@ -166,26 +168,18 @@ M26 rows are to be re-audited when that work lands on `main`.
    cluster parts of M27, M32 and the v1.0 definition of done.
 2. **The blob track (M25–M26) is not on `main`.** Its 18 criteria are absent
    here; the implementation is on branches (see above).
-3. **The isolation proofs ran only on hosted virtual machines, and on the
-   isolation branch rather than on `main`'s commit.** Every M20 criterion
-   that needs KVM and M21's demos without root were proven in the manual
-   `isolation` workflow on GitHub-hosted Ubuntu 24.04 runners, before the
-   branch landed.
-   [Run 43602939695](https://github.com/G-man3207/Kronik/actions/runs/43602939695)
-   passed all four jobs on a revision whose code differs from the landed
-   isolation code only in documentation and an explain text (M20 on an Intel
-   host, M21 on AMD hosts).
-   [Run 43605613926](https://github.com/G-man3207/Kronik/actions/runs/43605613926),
-   on the revision that landed, passed M20 (on an AMD host) and M21 with the
-   AppArmor restriction active; M21 with the restriction lifted failed in the
-   proof's own oracle, a race in its walk of the running daemon's data
-   directory. [Run 43607297717](https://github.com/G-man3207/Kronik/actions/runs/43607297717)
-   passed all four jobs with that fix, which is not on `main` at this
-   snapshot. `main` then gained a shipping change (the shipper and the doctor
-   report a `file://` target the service cannot write) that the M21
-   ship-and-restore proof has not run against; the `ci` workflow's tests
-   cover it. The microVM level has not run on bare metal or aarch64; the
-   nonroot service has not run on another distribution. Known
+3. **The isolation proofs ran only on hosted virtual machines.** Every M20
+   criterion that needs KVM and M21's demos without root were proven in the
+   manual `isolation` workflow on GitHub-hosted Ubuntu 24.04 runners, which
+   are virtual machines with nested KVM. [Run 43617646807](https://github.com/G-man3207/Kronik/actions/runs/43617646807)
+   passed all four jobs on the snapshot's commit itself: M20 on an AMD host,
+   and M21 on Intel hosts, once with AppArmor's restriction on unprivileged
+   user namespaces active (so R1 was exercised) and once with it lifted.
+   Earlier runs on the isolation branch, before it landed, passed M20 on an
+   Intel host and M21 on AMD hosts; one of them failed in the proof's own
+   oracle, a race in its walk of the running daemon's data directory, fixed
+   since. The microVM level has not run on bare metal or aarch64; the nonroot
+   service has not run on another distribution. Known
    limits that the docs state: the VMM runs as the daemon's own user under
    Kronik's own jail (not Firecracker's jailer), and every sandbox fork of a
    microVM actor resumes the same snapshot, so in-memory state repeats
@@ -242,7 +236,7 @@ part.
 ```sh
 git clone https://github.com/G-man3207/Kronik.git
 cd Kronik
-git checkout f725254a       # the snapshot this page describes
+git checkout 7e87e5ce       # the snapshot this page describes
 ls crates                   # no kronik-cluster, no kronik-blob
 ls docs/adr                 # the decision records cited above
 grep -n -- '--include-ignored' scripts/acceptance-m3.sh  # runs the ignored identity replay
