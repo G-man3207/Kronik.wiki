@@ -1,15 +1,12 @@
 # Project status
 
 Kronik is pre-alpha. It is not ready for production, and interfaces may still
-change between releases. [`v0.4.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.1)
-is the latest release: a patch on the attested line that `v0.4.0` opened, fixing a
-security issue in `kronik restore` (advisory
-[GHSA-f9xv-7cmm-95v6](https://github.com/G-man3207/Kronik/security/advisories/GHSA-f9xv-7cmm-95v6))
-and the restart, retention, erasure, audit-export and upgrade-check defects found since.
-The `main` branch is the unreleased `0.5.0-dev` line. v0.5.0 is the brief's
-"Isolation, standards and web" release (M20–M26); its state is below, and the
-findings of the implementation audit of 2026-11-12 are all resolved on `main`
+change between releases. [`v0.5.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.5.0)
+is the latest release, the brief's "Isolation, standards and web" release
+(M20–M26), engine `kronik-0.5.0+wasmtime-50.0.1`. Its state is below, and the
+findings of the implementation audit of 2026-11-12 are all resolved in it
 (see [#25](https://github.com/G-man3207/Kronik/issues/25), closed 2026-11-14).
+The `main` branch is the unreleased `0.6.0-dev` line.
 
 ## Releases
 
@@ -18,9 +15,10 @@ findings of the implementation audit of 2026-11-12 are all resolved on `main`
 | [`v0.1.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.1.0) | Durable turns, effects and capabilities, fork, replay and behavior diff with policy and approvals, proposals that span several actors, the TypeScript and Rust SDKs, the JSON API and MCP server, operations on a VPS, foreign actors in gVisor, privacy mode |
 | [`v0.3.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.3.0) | Python and Go SDKs, the CLI against a remote API, watch and preview forks, effect simulators, rollback via replay, foreign actors copied into forks |
 | [`v0.4.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.0) | Standard `fetch` through `wasi:http`, OpenTelemetry traces with a complete verifiable audit export, KMS-wrapped master key (OpenBao/AWS/GCP/Azure), Wasmtime 50.0.1, and crash-path hardening: atomic secret-catalogue publication, paced rate windows, restart-safe custody |
+| [`v0.5.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.5.0) | Long-lived connections (WebSocket, SSE, `send-now`, replay and diff, the four SDKs and `chat-ts`), streaming request and response bodies, app blob storage (holds, a collector, shipping and restore, erasure and reseal, the four SDKs and `media-ts`), external secret backends, the nonroot daemon and the microVM level opt-in, and durability fixes across the log, snapshots and reseal. WIT `kronik:actor@0.1.1`; engine `kronik-0.5.0+wasmtime-50.0.1` |
 | [`v0.4.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.1) | Patch release: `kronik restore` validates the manifest paths and the component names it takes from the snapshot bucket; restarts no longer grow with the log, nor stop on one whose retention compacted past an idle SQL actor; erasure no longer strands scrubbed reads at 503; the audit export and its followers recover at once from an overtaking configuration commit. Engine `kronik-0.4.1+wasmtime-50.0.1` |
 
-`v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
+`v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
 `install.sh`, `SHA256SUMS`, CycloneDX SBOMs and two-build byte-equality evidence
 (`reproducibility.json`); `install.sh` verifies each archive's attestation and
 refuses unsigned ones. The historical `v0.1.0` and `v0.3.0` releases are
