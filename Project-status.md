@@ -124,9 +124,10 @@ strongest ones are:
 - **External validation.** An independent external security review, a
   production pilot and a three-node thirty-day soak are still pending; single
   hosts, local processes and internal review do not replace them.
-- **Cluster verification.** From `v0.4.0` a release is verified on a
-  three-node cluster; that environment still has to be provisioned, which is
-  also why the M32 cluster targets are unmeasured.
+- **Cluster verification.** From `v0.4.0` a release is to be verified on a
+  three-node cluster; no such environment exists yet (the cluster track,
+  M16–M19, is unimplemented), which is also why the M32 cluster targets are
+  unmeasured.
 - **Single-node performance.** Committed throughput meets the brief's
   1 000 turns/s target across actors, not per actor (about 7 900 turns/s on
   the development machine and 2 770 turns/s on a 2-vCPU test VPS); the
