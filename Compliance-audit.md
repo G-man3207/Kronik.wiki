@@ -8,17 +8,30 @@ wiki pages; the criteria are its checkbox lists in the milestones, the v0.1
 definition of done, the later releases and the v1.0 definition of done.
 
 - **Snapshot:** this page describes the `v0.5.0` release on 2026-11-15 at
-  commit `fcc5bf5a` (tag `v0.5.0`). The tree was read at `56ed2671`; the five
-  commits between it and the tag are the release commit (versions, changelog,
-  README), two commits of CLI text and the docs pass (both reflected in the
-  rows below, which describe the released reading), and two test-script and
-  style commits that change no criterion. The previous version of this page
-  described the `v0.4.0` release.
+  commit `fcc5bf5a` (tag `v0.5.0`). The audit's read tree — the tree the rows
+  below were read at — is `56ed2671`, the commit of the cited `ci` run.
+  The tag is 42 commits later, a 127-file, +8107/−658 diff
+  (`git rev-list --count 56ed2671..v0.5.0`,
+  `git diff --shortstat 56ed2671 v0.5.0`). The range is not release
+  housekeeping alone: it includes the M25/M26 blob slices and their test work
+  (`330b3660`, `5af5b89d`, `6b1a3239`, `8bc8d562`, `e14f7b4c`, `edd42fd8`),
+  the erased-call-answer behaviour and its reproduction tests (`8e7dd5bf`,
+  `65e70e96`), the nested-replay instance-pool fixes (`895fc5fc`, `472cbcc6`),
+  the microVM cgroup fix (`3a2df151`), and the compatibility corpus and the
+  released components it runs (`b0e51276`, `4b7f1c5f`). The rows were not
+  re-read one by one at the tag. The M26 row, its "Changes since" row and gap
+  2 were revised after the tag against `main` at `4ed1838b` (#89), and the M24
+  row and gap 10 against `main` at `4e3896a3` (#94); the artefacts those rows
+  cite are in the tag's tree. The other milestone rows are the `56ed2671`
+  reading, except where a row names another commit for its evidence; where a
+  cited artefact changed in the range, they are verdicts on the earlier tree,
+  not the tag. The summary counts follow the revised M24 and M26 rows. The
+  previous version of this page described the `v0.4.0` release.
 - **Method:** a static read of the tree — code, tests, scripts, fixtures,
   docs and ADRs — mapping each criterion to the artifacts that implement or
   prove it. Unlike the `v0.4.0` audit, this one also read the hosted workflow
-  runs that the project cites, through GitHub's API: the `ci` run on the
-  snapshot's commit ([run 43637751312](https://github.com/G-man3207/Kronik/actions/runs/43637751312)) and the runs of the manual `isolation`
+  runs that the project cites, through GitHub's API: the `ci` run on the read
+  tree ([run 43637751312](https://github.com/G-man3207/Kronik/actions/runs/43637751312)) and the runs of the manual `isolation`
   workflow, the last of them on `main` at `7e87e5ce` before M25 and M26
   landed ([run 43617646807](https://github.com/G-man3207/Kronik/actions/runs/43617646807)), with their evidence artifacts. No KVM host, VPS, cloud account, KMS,
   HSM or browser was used by the auditor.
@@ -71,7 +84,7 @@ landed, not in the `ci` workflow and not on bare metal.
 
 | Criterion | `v0.4.0` | Now | Why |
 | --- | --- | --- | --- |
-| M0.2 CI green | partial | implemented | The `ci` workflow passed every job on the snapshot's commit ([run 43637751312](https://github.com/G-man3207/Kronik/actions/runs/43637751312)); it is a hosted, manually started run (ADR 0110). |
+| M0.2 CI green | partial | implemented | The `ci` workflow passed every job on the read tree, 42 commits before the tag ([run 43637751312](https://github.com/G-man3207/Kronik/actions/runs/43637751312)); it is a hosted, manually started run (ADR 0110). |
 | M20 (3) | 1 partial, 2 absent | 3 implemented | Firecracker level on `main`, proven on hosted runners with nested KVM. |
 | M21 (2) | 1 partial, 1 absent | 2 implemented | Nonroot service on `main`; demos without root proven on hosted runners; a bounded hostile-actor test in CI. |
 | M23 (3) | 3 partial | 2 implemented, 1 partial | B2–B6 on `main`: criteria 2 and 3 have tests in CI with a real daemon and a fake OpenBao server. Criterion 1 (the master key in a KMS) stays partial: in-process fakes and emulators still stand in for every KMS. |
@@ -89,7 +102,7 @@ M27, M31–M34 and the v1.0 rows); their verdicts did not change.
 
 | Milestone | Criteria | Verdicts | Headline |
 | --- | ---: | --- | --- |
-| M0 Repository and spikes | 9 | 9 implemented | Workspace, spikes, ADRs and release scaffolding are present; the `ci` workflow (fmt, clippy, hygiene, test, docs, book, examples, ts, sdks, dst, deny, musl, foreign, s3, identity, action) passed every job on the snapshot's commit. |
+| M0 Repository and spikes | 9 | 9 implemented | Workspace, spikes, ADRs and release scaffolding are present; the `ci` workflow (fmt, clippy, hygiene, test, docs, book, examples, ts, sdks, dst, deny, musl, foreign, s3, identity, action) passed every job on the read tree. |
 | M1 Durable turns on one node | 16 | 16 implemented | Log, recovery, SQL state, determinism and crash semantics are implemented and covered by tests and acceptance scripts. |
 | M2 Effects and capabilities | 14 | 14 implemented | Effects, capabilities, rates, crash semantics and secret isolation are implemented and covered by tests. |
 | M3 Fork, replay and behavior diff | 13 | 11 implemented, 1 partial, 1 unverifiable | Fork, replay, diff, catch-up and rollback are implemented; the 10 000-request identity replay is `#[ignore]` and no workflow runs `scripts/acceptance-m3.sh` (M3.2), and the under-10-minute fresh-VPS run is a historical claim (M3.13). |
@@ -107,7 +120,7 @@ M27, M31–M34 and the v1.0 rows); their verdicts did not change.
   examples, DST and crash-test targets, documented performance, lint/hygiene
   enforcement, ADRs and the GitHub release with static binaries, checksums and
   SBOMs. (The static musl link broke on `main` during this cycle and was fixed
-  before this snapshot; CI's new `musl` step now links the release target.)
+  before this release; CI's new `musl` step now links the release target.)
 - **Unverifiable from the tree:** M0–M8 closed with a green CI run at
   `v0.1.0`, and the quickstart carried out by someone who did not write the
   code. Both are historical claims about `v0.1.0`; the repository contains the
@@ -157,7 +170,7 @@ unverifiable from the repository.
 
 ## Work on branches
 
-Nothing in the brief's milestones is on a branch at this snapshot: the blob
+Nothing in the brief's milestones is on a branch in this release: the blob
 track's last slice, B20 (blobs always on, with no `[blobs] enabled` switch),
 is in `v0.5.0`, and it changes no criterion's verdict. The isolation proofs
 of M20 and M21 ran on `main` at `7e87e5ce`, before M25 and M26 landed; they are
@@ -250,7 +263,8 @@ part.
 ```sh
 git clone https://github.com/G-man3207/Kronik.git
 cd Kronik
-git checkout 56ed2671       # the snapshot this page describes
+git checkout fcc5bf5a       # the v0.5.0 release this page describes
+git rev-list --count 56ed2671..v0.5.0  # 42: the read tree is this far before the tag
 ls crates                   # no kronik-cluster
 ls docs/adr                 # the decision records cited above
 grep -n -- '--include-ignored' scripts/acceptance-m3.sh  # runs the ignored identity replay
