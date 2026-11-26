@@ -145,9 +145,12 @@ strongest ones are:
   ([ADR 0113](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0113-v05-actor-abi.md)),
   and only the actor that accepted a live connection may send on it
   ([ADR 0114](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0114-only-the-accepting-actor-sends.md)).
-- **M22 criterion 3.** `scripts/check-wasi-p3-gate.py` on 2026-11-13: the
-  gate is still closed (the newest Wasmtime release, 50, still marks its p3
-  modules experimental and does not list WASIp3 at tier 1 or 2).
+- **M22 criterion 3.** Still closed, checked by hand on 2026-11-13 (the newest
+  Wasmtime release, 50, still marks its p3 modules experimental and does not
+  list WASIp3 at tier 1 or 2). It is checked by hand with the three *Check*
+  bullets of the 2026-11-07 amendment at each Wasmtime major upgrade; the
+  informational script and its nightly job were removed on 2026-11-26
+  ([ADR 0070 amendment](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0070-wasi-http-outgoing-handler.md#amendment-2026-11-26-m22-the-gate-is-checked-by-hand)).
 
 ## How to follow progress
 
