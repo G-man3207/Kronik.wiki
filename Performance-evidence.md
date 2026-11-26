@@ -161,6 +161,27 @@ comparison is recorded as a failed gate, was not rerun until green, and
 neither the threshold nor the workload was relaxed. It is not a causal
 diagnosis, a latest-product baseline or physical M32 acceptance.
 
+## Later single-node measurements
+
+The tables above stop at the early releases. Later measurements are recorded
+in [`docs/perf.md`](https://github.com/G-man3207/Kronik/blob/main/docs/perf.md),
+with the command and the binary that produced each one. The headlines, all
+on a development or confined test machine and none of them the brief's test
+VPS unless a row says so:
+
+- **Streaming bodies (M25, 2026-11-14).** A release musl build confined to
+  two CPUs grew peak RSS by 1.6 MiB for a 300 MB upload and by 1.4 MiB for a
+  1 GB response, the same growth as the smaller size in each pair.
+- **Connections (M24, 2026-11-14).** 1,000 WebSocket clients in 50 rooms.
+  At concurrency 8, a 30-minute run delivered 3,600,300 of 3,600,300
+  messages, p99 172 ms, `VmHWM` 490 MiB, `VmRSS` +6.8 %. A 60-minute run at
+  the default concurrency also passed. The brief's run is on the test VPS,
+  which has not run it.
+- **Release build against glibc and `v0.4.1`.** Same machine and toolchain:
+  `main` at the time of that section committed about 7 % fewer turns/s than
+  the published `v0.4.1` binary at 64 actors. The section records the three
+  builds; it is not a current `0.6.0-dev` number.
+
 ## What is not covered
 
 - **The M32 cluster targets are not measured.** They require three separate

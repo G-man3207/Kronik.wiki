@@ -34,8 +34,9 @@ not accepted as complete for that milestone.
 
 The milestone order and acceptance criteria are defined in the
 [build brief](https://github.com/G-man3207/Kronik/wiki/Build-Brief).
-Milestones M0–M15, M22, M28 and M23's B1 custody change are implemented; their
-evidence is mapped criterion by criterion in the
+M0–M15, M20, M21, M22 (except criterion 3), M23, M24 (except the test-VPS
+load), M25, M26 and M28 are in the `v0.5.0` tree. The evidence is mapped
+criterion by criterion in the
 [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit).
 
 | Milestone | Area | State |
@@ -57,28 +58,28 @@ evidence is mapped criterion by criterion in the
 | M14 | Foreign actors in forks | done (`v0.3.0`) |
 | M15 | Python and Go SDKs | done (`v0.3.0`) |
 | M22 | WASI 0.3 and `wasi:http` | done except criterion 3 |
-| M23 | Key and secret backends | done on `main` (B1 in `v0.4.0`; B2–B6 for `v0.5.0`), see below |
+| M23 | Key and secret backends | B1 in `v0.4.0`; B2–B6 in `v0.5.0`, with the limits in the B2–B6 row |
+| M20 | MicroVM isolation (Firecracker) | shipped in `v0.5.0`, **opt-in**; accepted by the maintainers on 2026-11-14 ([ADRs 0095–0096](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0095-pinned-firecracker-guest.md)). Proofs passed in `isolation.yml` on GitHub-hosted Ubuntu 24.04 VMs (AMD, nested KVM). Not yet run on bare metal, Intel or aarch64. gVisor stays the default; without `/dev/kvm` an add answers `KVM_UNAVAILABLE` |
+| M21 | Rootless daemon | shipped in `v0.5.0`, **opt-in** (`serve --init --rootless`; ADRs 0060–0065). Proofs passed on GitHub-hosted Ubuntu 24.04. The root service stays the default |
+| M23 B2–B6 | External secret backends, cache, outages, PKCS#11 helper | shipped in `v0.5.0`. Checked against OpenBao, moto, GCP/Azure emulators and SoftHSM2, not against real clouds or with release-artifact PKCS#11 runs |
+| M24 | Long-lived connections (WebSocket, SSE) | shipped in `v0.5.0` (WIT `kronik:actor@0.1.1`). Criteria 2–4 pass in tests. Criterion 1 (1,000 clients) passed on a machine confined to two CPUs, not on the brief's test VPS, and no workflow runs `scripts/acceptance-m24.sh load` |
+| M25–M26 | Streaming bodies and app blob storage | shipped in `v0.5.0`. Constant-memory runs at the brief's sizes passed on two CPUs (+1.6 MiB for a 300 MB upload, +1.4 MiB for a 1 GB response), not on the test VPS. Blob shipping is tested against directory buckets and a local S3 server |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
 
 ## Remaining work
 
-The major tracks that remain are listed below. Some have design work and
-partially landed source, but none of the remaining milestones is accepted.
+These milestones are not accepted. Some have design notes or partial source.
 
 | Milestone | Area | State |
 | --- | --- | --- |
-| M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only; no cluster crate on `main` |
-| M20 | MicroVM isolation (Firecracker) | on `main`, **opt-in**; accepted by the maintainers on 2026-11-14 (ADRs 0095–0096). Every M20 criterion passed in the `isolation.yml` proofs on GitHub-hosted Ubuntu 24.04 VMs (AMD, nested KVM): a foreign actor in Firecracker, vsock only and no network, a sandbox fork restored from a Firecracker snapshot (Postgres), plus the hostile-actor conformance, resource calibration, guest disk fill and graceful stop. Not yet run on bare metal, Intel or aarch64. gVisor stays the default; without `/dev/kvm` an add answers `KVM_UNAVAILABLE` with the gVisor suggestion |
-| M21 | Rootless daemon | on `main`: `serve --init --rootless`, the nonroot unit and `runsc` as root of a pinned user namespace (the deviation from the brief's `runsc --rootless` the maintainers ratified on 2026-11-13; ADRs 0060–0065). Proven in `isolation.yml` on GitHub-hosted Ubuntu 24.04 VMs with the AppArmor user-namespace restriction on (R1) and lifted: the rootless boundary, the installed fixture, hostile-actor conformance, both v0.1 demos without root, the Postgres fork, ship and restore. A bounded hostile-actor test runs in CI's `foreign` step. The root service stays the default |
-| M23 B2–B6 | External secret backends, cache and outage handling, PKCS#11 helper | done on `main`: criteria 2 and 3 ran against OpenBao (token and AppRole), moto (AWS Secrets Manager) and GCP/Azure emulators (`scripts/e2e-secrets.sh`), the PKCS#11 helper against SoftHSM2 with development builds (`scripts/e2e-pkcs11.sh`), and the DST scenarios "one allocator" and "secret outage" pass. A recorded external version the backend later destroys is scrubbed from an encrypted scrub-only copy ([ADR 0142](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0142-scrub-only-copies-of-external-secret-versions.md)). Runs against real clouds and with release artifacts are not done |
-| M24 | Long-lived connections (WebSocket, SSE) | on `main` (2026-11-14): WIT `kronik:actor@0.1.1`, WebSocket and SSE in the gateway, buffered frames and `send-now`, replay and the diff's `frames` section, the API/CLI/MCP surface, DST properties C1–C9, the four SDKs and `chat-ts`. Criteria 2–4 pass in tests. Criterion 1 (1,000 clients in 50 rooms, release build) is partial: a 60-minute run at the default turn concurrency (ADR 0140), on the test machine confined to two CPUs standing in for the 2-vCPU test VPS, passed all ten checks (7,200,160 of 7,200,160 deliveries, p99 197 ms, `VmHWM` 485 MiB, `VmRSS` +9.4 % over the hour, the heap leveling off about 31 MiB above warm-up; `docs/perf.md:855-867`), and the 10-minute run passed every condition too. The brief defines the run on the test VPS, which has not run it, and no workflow runs `scripts/acceptance-m24.sh load`; that is what keeps criterion 1 partial |
-| M25–M26 | Streaming bodies and app blob storage | on `main` (2026-11-14), designs ADRs 0117–0122: the blob store with per-subject keys and sealed identities, uploads and responses streamed through it (constant memory: +1.6 MiB peak for a 300 MB upload, +1.4 MiB for a 1 GB response, release build on 2 CPUs), `wasi:http` bodies, forks and previews with blobs, collection with dry-run reasons, shipping and restore, holds and blobs on messages, timers, calls and replies with a per-actor quota, erasure and reseal of blobs, a blob DST workload with mutations, SDK support in all four languages and the `media-ts` example. Blobs are always on (slice B20, 2026-11-14). The upgrade check replays blob turns with the blob store |
+| M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only. There is no `kronik-cluster` crate ([ADR 0162](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0162-member-seams-wait-for-a-member-runtime.md)) |
+| M22 criterion 3 | WASI 0.3 components | open. Wasmtime 50 still marks its p3 modules experimental |
 | M27 | Admin web interface | partial and unreleased; not wired into CI |
-| M29–M30 | Fleet API and event stream/webhooks | partial source, not accepted |
+| M29–M30 | Fleet API and event stream/webhooks | partial source in `kronik-fleet`, not accepted. Member-only event seams were removed until a Member runtime exists (ADR 0162) |
 | M31 | Security hardening (fuzzing, external review, signed releases) | signing and attestation done; fuzzing and external review open |
 | M32 | Performance at scale (cluster targets) | single-node runner and comparator exist; cluster targets unmeasured |
 | M33 | Compatibility promise | corpus and verifier exist; the promise is not in force before v0.9 |
-| M34 | Documentation and drills | surface checks pass; off-host and cluster runbooks not exercised |
+| M34 | Documentation and drills | surface checks pass; off-host and cluster drills have not been exercised |
 
 ## Known gaps and open questions
 
@@ -118,8 +119,10 @@ strongest ones are:
   spending authorization.
 - **ACME is tested against Pebble.** There is no public domain or public
   certificate authority in the acceptance path.
-- **Distribution licensing.** Current packaging and the published `v0.4.1`
-  musl archive include `LICENSE`, `NOTICE`, and `THIRD_PARTY_LICENSES.txt`.
+- **Distribution licensing.** Current packaging, including the published
+  `v0.5.0` and `v0.4.1` musl archives, puts `LICENSE`, `NOTICE` and
+  `THIRD_PARTY_LICENSES.txt` in the archive. The historical unsigned
+  `v0.3.0` archives are a separate, unchanged set.
 - **CLA.** The CLA needs review before the first external contribution.
 - **External validation.** An independent external security review, a
   production pilot and a three-node thirty-day soak are still pending; single
@@ -157,6 +160,7 @@ strongest ones are:
 - Releases and signed assets: the
   [releases page](https://github.com/G-man3207/Kronik/releases).
 - The build brief's mapping to the tree: the [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit).
+- Guides, runbooks and the architecture page: the [wiki home](Home).
 - Decisions and their rationale:
   [`docs/adr/`](https://github.com/G-man3207/Kronik/tree/main/docs/adr).
 - The CI and nightly GitHub workflows start only when someone runs them
