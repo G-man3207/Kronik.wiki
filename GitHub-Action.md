@@ -192,7 +192,7 @@ protection rules**.
 | `environment` | `kronik-production` | `promote`: the job's environment, whose approval of the run is required for `require_approval`. |
 | `reason` | the pull request or commit, the actor and the run URL | The reason recorded with the proposal and the promotion. |
 | `window` | `kronik propose`'s | The replay window, such as `1h`. |
-| `timeout` | `45m` | How long `kronik proposal wait` waits (`ms`, `s`, `m` or `h`); also bounds every `kronik` call. |
+| `timeout` | `45m` | How long `kronik proposal wait` waits (`ms`, `s`, `m`, `h` or `d`); also bounds every `kronik` call. |
 | `allow-forks` | `false` | Propose for pull requests from forks, and on the events below, too. |
 | `github-token` | `${{ github.token }}` | The token for the check run, the comment and the run's approvals. |
 | `comment` | `true` | Create or update the pull request comment. |
@@ -247,7 +247,9 @@ pull requests on purpose.
 
 ## The reference workflow
 
-`docs/examples/kronik-ci.yml`, below, proposes on every pull request to main
+The reference workflow,
+[`docs/examples/kronik-ci.yml`](https://github.com/G-man3207/Kronik/blob/main/docs/examples/kronik-ci.yml),
+proposes on every pull request to main
 from the repository itself, and verifies and promotes on every push to main.
 Copy it to `.github/workflows/kronik.yml` in the repository of your actors,
 replace the `kronik build` placeholders with your build, replace the Kronik
@@ -269,10 +271,6 @@ request or a schedule; both are `workflow_dispatch` only
 ([ADR 0110](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0110-manual-github-workflows.md)). See the example README's
 **This repository's bounded proof** section. Local product proof does not replace
 the still-required real PR, updated comment/check and human-approved main run.
-
-```yaml
-{{#include ../examples/kronik-ci.yml}}
-```
 
 It runs on `pull_request`, never `pull_request_target`, which would run a
 fork's code with the secrets. Every action is pinned to a full commit SHA, and
