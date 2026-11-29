@@ -74,7 +74,7 @@ These milestones are not accepted. Some have design notes or partial source.
 | --- | --- | --- |
 | M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only. There is no `kronik-cluster` crate ([ADR 0162](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0162-member-seams-wait-for-a-member-runtime.md)) |
 | M22 criterion 3 | WASI 0.3 components | open. Wasmtime 50 still marks its p3 modules experimental |
-| M27 | Admin web interface | partial and unreleased; not wired into CI |
+| M27 | Admin web interface | partial, not accepted. The `v0.5.0` binary serves `/ui/` on the TLS `admin_listen`. `scripts/ci.sh ui` (syntax check and two driver scripts) runs in CI; the browser end-to-end test `scripts/e2e-ui-oidc.py` is run by hand |
 | M29–M30 | Fleet API and event stream/webhooks | partial source in `kronik-fleet`, not accepted. Member-only event seams were removed until a Member runtime exists (ADR 0162) |
 | M31 | Security hardening (fuzzing, external review, signed releases) | signing and attestation done; fuzzing and external review open |
 | M32 | Performance at scale (cluster targets) | single-node runner and comparator exist; cluster targets unmeasured |
