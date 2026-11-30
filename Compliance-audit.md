@@ -238,7 +238,9 @@ workflow ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/463
    independent security review exists (M31.2), and no production pilot or
    three-node thirty-day soak exists (v1.0 DoD). KMS providers, secret
    backends and the PKCS#11 helper are exercised against pinned emulators and
-   SoftHSM2 by scripts outside CI, not against production cloud IAM or a
+   SoftHSM2 by scripts outside CI (on `main` since the tag, the `nightly`
+   workflow's `pkcs11` job runs the PKCS#11 proof,
+   [#1035](https://github.com/G-man3207/Kronik/pull/1035)), not against production cloud IAM or a
    physical HSM; ACME is tested against Pebble, not a public certificate
    authority; traces reach an ordinary OpenTelemetry backend (Jaeger) only in
    a demo outside CI (M28.1,
@@ -264,7 +266,10 @@ workflow ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/463
 12. **The admin UI's acceptance (M27) is not in CI.** CI's `ui` step runs
     two narrower browser scripts; the acceptance with axe-core
     (`scripts/e2e-ui-oidc.py`) runs by hand, as it did for the maintainers'
-    single-node acceptance of `v0.6.0`.
+    single-node acceptance of `v0.6.0`. On `main` since the tag, the
+    `nightly` workflow's `ui-oidc` job runs it up to the cluster gate,
+    through `scripts/e2e-ui-oidc-sandbox.sh`
+    ([#1051](https://github.com/G-man3207/Kronik/pull/1051)).
 13. **Two book chapters point to the wiki (v0.1 DoD, partial).** The
     Quickstart and Privacy chapters (`docs/guides/quickstart.md`,
     `privacy.md`) only link to wiki pages since #615, and no ADR records the

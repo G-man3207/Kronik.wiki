@@ -32,7 +32,12 @@ refused with the existing binary kept); the twelve steps of the
 [Quickstart](Quickstart), with the page's own commands, in a fresh Ubuntu
 24.04 container; the TypeScript examples through the M1 to M3 acceptance
 commands; and `scripts/s3.sh scripts/jaeger.sh demo/vps-otel.sh`, a
-connected trace in Jaeger and a complete audit export to S3.
+connected trace in Jaeger and a complete audit export to S3. The PKCS#11
+proof `scripts/e2e-pkcs11.py` passed with the release's musl `kronik` and
+glibc `kronik-keyhelper` asset (all 9 checks), and the M27 browser acceptance
+with the published binary (1,264 checks up to the cluster gate). A
+[hosted `nightly` run](https://github.com/G-man3207/Kronik/actions/runs/46350404952)
+then ran every job of the workflow, the three new ones included.
 
 There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`; M10's fourth
 criterion (a real public GitHub Actions run) remains open, so the release is
@@ -69,10 +74,10 @@ criterion by criterion in the
 | M23 | Key and secret backends | B1 in `v0.4.0`; B2–B6 in `v0.5.0`, with the limits in the B2–B6 row |
 | M20 | MicroVM isolation (Firecracker) | shipped in `v0.5.0`, **opt-in**; accepted by the maintainers on 2026-11-14 ([ADRs 0095–0096](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0095-pinned-firecracker-guest.md)). Proofs passed in `isolation.yml` on GitHub-hosted Ubuntu 24.04 VMs (AMD, nested KVM). Not yet run on bare metal, Intel or aarch64. gVisor stays the default; without `/dev/kvm` an add answers `KVM_UNAVAILABLE` |
 | M21 | Rootless daemon | shipped in `v0.5.0`, **opt-in** (`serve --init --rootless`; ADRs 0060–0065). Proofs passed on GitHub-hosted Ubuntu 24.04. The root service stays the default |
-| M23 B2–B6 | External secret backends, cache, outages, PKCS#11 helper | shipped in `v0.5.0`. Checked against OpenBao, moto, GCP/Azure emulators and SoftHSM2, not against real clouds or with release-artifact PKCS#11 runs |
+| M23 B2–B6 | External secret backends, cache, outages, PKCS#11 helper | shipped in `v0.5.0`. Checked against OpenBao, moto, GCP/Azure emulators and SoftHSM2, not against real clouds. The PKCS#11 proof passed with the `v0.6.0` release artifacts on a clean Debian 13 host on 2026-11-30, and the `nightly` workflow's `pkcs11` job runs it ([#1035](https://github.com/G-man3207/Kronik/pull/1035)) |
 | M24 | Long-lived connections (WebSocket, SSE) | shipped in `v0.5.0` (WIT `kronik:actor@0.1.1`). Criteria 2–4 pass in tests. Criterion 1 (1,000 clients) was run on a machine confined to two CPUs, not on the brief's test VPS, and no workflow runs `scripts/acceptance-m24.sh load`. There the p99 missed 250 ms in 7 of 18 runs on 2026-11-29, with v0.5.0 and v0.6.0 alike: the machine itself slows down for a few seconds at the start of every minute, which a third CPU for the daemon did not absorb ([#1012](https://github.com/G-man3207/Kronik/issues/1012)). Runs on a machine whose CPUs are not shared are [#1018](https://github.com/G-man3207/Kronik/issues/1018) |
 | M25–M26 | Streaming bodies and app blob storage | shipped in `v0.5.0`. Constant-memory runs at the brief's sizes passed on two CPUs (+1.6 MiB for a 300 MB upload, +1.4 MiB for a 1 GB response), not on the test VPS. Blob shipping is tested against directory buckets and a local S3 server |
-| M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. The browser acceptance runs by hand, not in a workflow, so the compliance audit keeps the four criteria partial |
+| M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. Since the tag, the `nightly` workflow's `ui-oidc` job runs the browser acceptance up to the cluster gate, through `scripts/e2e-ui-oidc-sandbox.sh` ([#1051](https://github.com/G-man3207/Kronik/pull/1051)); the compliance audit of `v0.6.0` keeps the four criteria partial because it ran by hand then |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
 
 ## Remaining work
@@ -94,6 +99,14 @@ These milestones are not accepted. Some have design notes or partial source.
 The full list is kept in the [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit); the
 strongest ones are:
 
+- **Found after the `v0.6.0` release, fixed on `main`.** In `v0.6.0`,
+  `serve --init` run from a binary under `/home`, `/root`, `/run/user`,
+  `/tmp` or `/var/tmp` installs a service that cannot start: its sandbox
+  hides the binary, and systemd restarts it every 2 s with status 203/EXEC.
+  Run `--init` from the installed binary, `/usr/local/bin/kronik`
+  ([#1044](https://github.com/G-man3207/Kronik/issues/1044)). As root, the CLI's refusal of an API socket whose
+  path another user controls says only "permission denied"
+  ([#1041](https://github.com/G-man3207/Kronik/issues/1041)).
 - **M10 criterion 4.** A real end-to-end run of the GitHub Action needs a
   public example repository and a daemon the GitHub runners can reach.
 - **M22 criterion 3.** WASI 0.3 components cannot pass determinism and
