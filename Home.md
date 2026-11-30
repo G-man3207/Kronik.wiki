@@ -1,8 +1,8 @@
 # Kronik wiki
 
-Guides and project documents for the code on `main` (`0.6.0-dev`). The
+Guides and project documents for the code on `main` (`0.7.0-dev`). The
 latest release is
-[v0.5.0](https://github.com/G-man3207/Kronik/releases/tag/v0.5.0). Kronik is
+[v0.6.0](https://github.com/G-man3207/Kronik/releases/tag/v0.6.0). Kronik is
 pre-alpha and not ready for production.
 
 The [repository](https://github.com/G-man3207/Kronik) keeps the documents
@@ -51,6 +51,6 @@ notes and ADRs. This wiki holds the guides and the project record.
 - [Project status](Project-status) — releases, milestone state, open questions.
 - [Build brief](Build-Brief) — scope, invariants and milestones. The
   [Swedish original](Build-Brief-Original-Swedish) wins if the two disagree.
-- [Compliance audit](Compliance-audit) — each acceptance criterion mapped to the tree, as of `v0.5.0`.
+- [Compliance audit](Compliance-audit) — each acceptance criterion mapped to the tree, as of `v0.6.0`.
 - [Performance evidence](Performance-evidence) — hardware, method and recorded results.
 - [M0 spikes](Spikes) — the five original research spikes.

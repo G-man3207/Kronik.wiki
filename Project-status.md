@@ -25,6 +25,15 @@ unsigned, and current consumers intentionally refuse their archives. Each
 release changes the engine id, so data written by an earlier release needs a
 passing `kronik upgrade check` with the new binary before the first start.
 
+After its publication, the published `v0.6.0` passed these checks on clean
+hosts (2026-11-30): `scripts/e2e-install.sh` with gVisor (root from
+`file://`, a user through `curl | sh`, corrupted and unsigned archives
+refused with the existing binary kept); the twelve steps of the
+[Quickstart](Quickstart), with the page's own commands, in a fresh Ubuntu
+24.04 container; the TypeScript examples through the M1 to M3 acceptance
+commands; and `scripts/s3.sh scripts/jaeger.sh demo/vps-otel.sh`, a
+connected trace in Jaeger and a complete audit export to S3.
+
 There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`; M10's fourth
 criterion (a real public GitHub Actions run) remains open, so the release is
 not accepted as complete for that milestone.

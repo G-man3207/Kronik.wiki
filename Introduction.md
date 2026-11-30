@@ -8,9 +8,9 @@ function of its history. The goal is that every change can be verified
 against real production traffic before it goes live. The determinism covers
 everything that runs as Wasm actors, including their SQL state.
 
-Kronik is pre-alpha: it has released `v0.1.0`, `v0.3.0`, `v0.4.0`, `v0.4.1`
-and `v0.5.0`, and is not ready for production. This page describes what the
-code on `main` does (`0.6.0-dev`; the latest release is `v0.5.0`). The [project status page](https://github.com/G-man3207/Kronik/wiki/Project-status)
+Kronik is pre-alpha: it has released `v0.1.0`, `v0.3.0`, `v0.4.0`, `v0.4.1`,
+`v0.5.0` and `v0.6.0`, and is not ready for production. This page describes what the
+code on `main` does (`0.7.0-dev`; the latest release is `v0.6.0`). The [project status page](https://github.com/G-man3207/Kronik/wiki/Project-status)
 shows how far the work has come, including what has not been run on a VPS. The
 [quickstart](Quickstart) is the finished-product journey with the
 commands that exist today.
@@ -177,7 +177,7 @@ on M3 and can be built in parallel, and release v0.1.0 needs all nine.
 After v0.1, the road to v1.0 (milestones M9 to M34) is a cluster, richer
 replay, CI integration, visibility, control from outside and a compatibility
 promise that holds until v2. Several of those milestones have already
-shipped in v0.3.0 through v0.5.0. The build brief describes the whole road,
+shipped in v0.3.0 through v0.6.0. The build brief describes the whole road,
 and the [project status](Project-status) page says which parts are in the
 tree and which are not. There is no cluster runtime yet.
 

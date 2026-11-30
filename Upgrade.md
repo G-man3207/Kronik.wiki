@@ -13,7 +13,7 @@ engine-compatibility exemption.
    and keep a copy of it that the candidate will not write into: the candidate
    ships to the same `[ship] url`, and a record the old binary cannot read
    makes that bucket unrestorable for the old binary too
-   ([going back from v0.5.0](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#upgrading-from-v041)).
+   ([going back from v0.6.0](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#upgrading-from-v050)).
    With privacy mode on, that copy holds the keystore backups of its time:
    a subject erased after it stays readable there, and comes back when you
    go back to it. Record every subject you erase while the copy exists,
