@@ -263,9 +263,10 @@ workflow ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/463
     `v0.6.0`'s candidate passed both pairs after ADR 0165 removed a +44 %
     snapshot regression of the first candidate (`docs/perf.md`,
     [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence)).
-    The replay target of 20x real time is met by isolated replay on the
-    test machine, but not by continuous replay or both together on the
-    production path: 13.0x to 14.6x both on 2026-11-30
+    The replay target of 20x real time is checked on the gate machine since
+    [ADR 0167](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0167-replay-target-on-the-gate-machine.md):
+    47.2x to 62.1x both on the production path on 2026-11-30. The test
+    machine stays as the floor at 13.2x to 14.3x both
     ([#611](https://github.com/G-man3207/Kronik/issues/611)).
 12. **The admin UI's acceptance (M27) is not in CI.** CI's `ui` step runs
     two narrower browser scripts; the acceptance with axe-core

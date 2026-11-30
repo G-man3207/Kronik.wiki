@@ -114,12 +114,13 @@ strongest ones are:
   periodic rebuild of the secret inventory runs, as its operations guide
   says. On `main` the inventory in use serves until the rebuild installs the
   next one ([#990](https://github.com/G-man3207/Kronik/issues/990), [#1057](https://github.com/G-man3207/Kronik/pull/1057)).
-- **M3's replay target.** The brief asks for replay at 20x real time on the
-  test VPS. On the production path, the test machine that stands in for it
-  measures 25.5x to 27.4x isolated, but continuous replay (14.7x to 16.7x)
-  and both together (13.0x to 14.6x) do not meet it
-  ([#611](https://github.com/G-man3207/Kronik/issues/611)). The 20x figures of October took a shortcut that a
-  proposal does not.
+- **M3's replay target.** Decided
+  ([ADR 0167](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0167-replay-target-on-the-gate-machine.md)):
+  the brief's test VPS is gone, and the target is checked on the gate
+  machine type in the same scope of two CPUs and 4 GiB. There both modes
+  together run at 47.2x to 62.1x on the production path. The test machine,
+  which is slower, stays as the floor at 13.2x to 14.3x
+  ([#611](https://github.com/G-man3207/Kronik/issues/611)).
 - **M10 criterion 4.** A real end-to-end run of the GitHub Action needs a
   public example repository and a daemon the GitHub runners can reach.
 - **M22 criterion 3.** WASI 0.3 components cannot pass determinism and
