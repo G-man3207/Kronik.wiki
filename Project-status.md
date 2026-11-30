@@ -113,10 +113,14 @@ strongest ones are:
   and the 503s of reads that remove secret values while the secret
   inventory rebuilds ([#990](https://github.com/G-man3207/Kronik/issues/990)) are fixed in `v0.6.1`; the
   [release notes](https://github.com/G-man3207/Kronik/releases/tag/v0.6.1) list them.
-- **An erasure logs a warning.** Each `kronik privacy erase` logs
-  "native-current prepare unavailable … retrying the rebuild" and rebuilds
-  the secret inventory, which takes milliseconds; `v0.6.0` and `v0.6.1` do
-  the same ([#1061](https://github.com/G-man3207/Kronik/issues/1061)).
+- **An erasure logs a warning in `v0.6.0` and `v0.6.1`; fixed on `main`.**
+  Each `kronik privacy erase` logs "native-current prepare unavailable …
+  retrying the rebuild" and schedules a rebuild of the secret inventory.
+  The reads that remove secret values answer 503 `SECRET_UNAVAILABLE` until
+  the snapshot that follows the erasure ends, or until a rebuild that such
+  a read starts ends. On `main` the erasure logs nothing and schedules no
+  rebuild, and the node certifies the inventory again before that snapshot
+  ([#1061](https://github.com/G-man3207/Kronik/issues/1061)).
 - **M3's replay target.** Decided
   ([ADR 0167](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0167-replay-target-on-the-gate-machine.md)):
   the brief's test VPS is gone, and the target is checked on the gate
