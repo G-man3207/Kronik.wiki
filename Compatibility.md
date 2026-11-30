@@ -116,7 +116,7 @@ establish the complete M33 release corpus or all future interfaces.
 `tests/compatibility/releases.json` is the versioned
 `kronik.compatibility-index/v2` inventory. Its separately declared
 `published_releases` set must exactly match its covered cases. It pins the actual
-published v0.1.0, v0.3.0, v0.4.0, v0.4.1 and v0.5.0 producer binary digests, source
+published v0.1.0, v0.3.0, v0.4.0, v0.4.1, v0.5.0 and v0.6.0 producer binary digests, source
 commits, immutable exported manifest digests, original root counts, genuine
 counter/SQL component bytes - and from v0.5.0 the media/room component bytes too -
 and the API, CLI JSON, diff and WIT source snapshots of those tags. Every snapshot
@@ -142,7 +142,8 @@ reports `kronik 0.4.0` and records Wasmtime 50.0.1. The v0.4.1 artifact reports
 `kronik 0.4.1`, records Wasmtime 50.0.1 and names engine
 `kronik-0.4.1+wasmtime-50.0.1`; it is a patch release on the v0.4.0 line.
 The v0.5.0 artifact reports `kronik 0.5.0`, records Wasmtime 50.0.1 and names
-engine `kronik-0.5.0+wasmtime-50.0.1`.
+engine `kronik-0.5.0+wasmtime-50.0.1`. The v0.6.0 artifact reports `kronik 0.6.0`,
+records Wasmtime 50.0.3 and names engine `kronik-0.6.0+wasmtime-50.0.3`.
 
 The saved logs were produced by those binaries running the maintained test
 applications. Their embedded component bytes remain exactly as recorded.
@@ -181,6 +182,14 @@ and WIT snapshots are the tag's versions of those new record kinds and
 interfaces. As before, the case is pinned to the ELF digest in the tagged
 `reproducibility.json`, not to a build of this checkout.
 
+The v0.6.0 case adds one input to that scenario: a call answered with a blob
+that the callee wrote (`CALLEE_WRITTEN_REPLY`). v0.5.0 already answered such a
+call, but its case was produced without it. Its 33 original roots are 7
+counter, 2 notes, 10 media and 14 room inputs. Its counter, notes and room
+guests are v0.5.0's bytes, so their entries name the stored components; its
+media guest is the tag's own. Its four snapshots are the v0.6.0 tag's bytes,
+and the case is pinned to the ELF digest in the tagged `reproducibility.json`.
+
 Run the existing public-binary consumer from a clean candidate checkout:
 
 ```sh
@@ -196,14 +205,15 @@ python3 scripts/verify-compatibility.py \
 The work directory must not exist. The command copies, never upgrades in
 place, each immutable corpus; runs real `upgrade check`; compares the original
 state/log integrity hashes; requires **every original root** (nine in each
-case before v0.5.0, 32 in v0.5.0), not merely a positive root count, in the
+case before v0.5.0, 32 in v0.5.0, 33 in v0.6.0), not merely a positive root count, in the
 upgrade check and isolated/continuous identity replays; and verifies the
 historical key-backed result. It also deploys each release's genuine old
 counter and SQL components into a fresh fixture, checks committed state
 transitions, replays their five real inputs in both modes, consumes the public
 versioned diff, and runs the versioned public policy semantic cases. The v0.5.0
-case additionally replays its nine blob and 14 connection roots through the
-released media and room components and checks their answers. Any mismatch exits
+and v0.6.0 cases additionally replay their blob roots (nine and ten) and their
+14 connection roots through the released media and room components and check
+their answers. Any mismatch exits
 nonzero. The existing CI caller uses the already-built candidate; it must never
 regenerate producer output during CI.
 
@@ -352,12 +362,13 @@ producer data/manifest, the observed original root count, genuine tagged
 components, and exact tagged contract source bytes with Git-blob and SHA-256
 identities. Do not delete a published release to make the matrix green, rewrite
 old bytes for a new engine, or replace a tagged component with a new build.
-The currently retained v0.1.0/v0.3.0/v0.4.0/v0.4.1/v0.5.0 snapshots were read
+The currently retained v0.1.0/v0.3.0/v0.4.0/v0.4.1/v0.5.0/v0.6.0 snapshots were read
 directly from source commits `f4d9d9e2cccf515cb5cc4952c0e8a3f643372e34`,
 `d9d460bc89f6ae30962ef16238b8fcaa6485a8de`,
 `90e0c92194514ad141a6273f26fc99f34145acff`,
-`34f0a8ce4251f10c44b243d337cbf0e9a203cdfc` and
-`fcc5bf5a3eaa2dd68bc3bf3bdd0ef64b0cf5bf75`, apart from the declared edit of
+`34f0a8ce4251f10c44b243d337cbf0e9a203cdfc`,
+`fcc5bf5a3eaa2dd68bc3bf3bdd0ef64b0cf5bf75` and
+`8097759e3d0581ed3e29556d7433a0c5c86f62d7`, apart from the declared edit of
 three CLI-JSON snapshots above. Each is the commit its release tag names; the
 verifier refuses a catalog that adds, omits or moves a case across the
 repository's `v0.x` tags. A later edit of a snapshot declares itself the same
@@ -409,9 +420,9 @@ candidate:
    - The manifest records each blob's hash, size, SHA-256 and roots, the
      holds and the pending timer, the transcripts, the room's state, the
      closed connections, and the root inputs of each kind.
-   - A call answered with a blob that the callee wrote is in the script but
-     off (`CALLEE_WRITTEN_REPLY`) until the release the corpus is produced
-     from answers one; earlier builds fail the caller.
+   - From v0.6.0 the scenario also has a call answered with a blob that the
+     callee wrote (`CALLEE_WRITTEN_REPLY`). v0.5.0 already answered one, but
+     its case was produced without it; earlier builds fail the caller.
 5. Store the tag's four contract sources under `vX.Y.Z/contracts/` and its
    guest components under `components/` (`git show vX.Y.Z:<path>`: counter and
    notes, and from v0.5.0 also media and room), and add the

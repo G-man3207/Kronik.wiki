@@ -1,12 +1,10 @@
 # Project status
 
 Kronik is pre-alpha. It is not ready for production, and interfaces may still
-change between releases. [`v0.5.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.5.0)
-is the latest release, the brief's "Isolation, standards and web" release
-(M20–M26), engine `kronik-0.5.0+wasmtime-50.0.1`. Its state is below, and the
-findings of the implementation audit of 2026-11-12 are all resolved in it
-(see [#25](https://github.com/G-man3207/Kronik/issues/25), closed 2026-11-14).
-The `main` branch is the unreleased `0.6.0-dev` line.
+change between releases. [`v0.6.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.0)
+is the latest release, the brief's "Visibility" release (M27; M28 shipped in
+`v0.4.0`), engine `kronik-0.6.0+wasmtime-50.0.3`. Its state is below. The
+`main` branch is the unreleased `0.7.0-dev` line.
 
 ## Releases
 
@@ -16,15 +14,16 @@ The `main` branch is the unreleased `0.6.0-dev` line.
 | [`v0.3.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.3.0) | Python and Go SDKs, the CLI against a remote API, watch and preview forks, effect simulators, rollback via replay, foreign actors copied into forks |
 | [`v0.4.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.0) | Standard `fetch` through `wasi:http`, OpenTelemetry traces with a complete verifiable audit export, KMS-wrapped master key (OpenBao/AWS/GCP/Azure), Wasmtime 50.0.1, and crash-path hardening: atomic secret-catalogue publication, paced rate windows, restart-safe custody |
 | [`v0.5.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.5.0) | Long-lived connections (WebSocket, SSE, `send-now`, replay and diff, the four SDKs and `chat-ts`), streaming request and response bodies, app blob storage (holds, a collector, shipping and restore, erasure and reseal, the four SDKs and `media-ts`), external secret backends, the nonroot daemon and the microVM level opt-in, and durability fixes across the log, snapshots and reseal. WIT `kronik:actor@0.1.1`; engine `kronik-0.5.0+wasmtime-50.0.1` |
+| [`v0.6.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.0) | The admin web interface (M27, on a single node: OIDC sign-in, approvals with the verified identity, a diff view that respects `pii:read`, WCAG 2.2 AA), and hardening of privacy and erasure, forks and proposals, durability and replay speed (prepared statements, #611). The fetch gate refuses explicit ports and cleartext secret headers beyond loopback (#269). WIT `kronik:actor@0.1.1`; engine `kronik-0.6.0+wasmtime-50.0.3` |
 | [`v0.4.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.1) | Patch release: `kronik restore` validates the manifest paths and the component names it takes from the snapshot bucket; restarts no longer grow with the log, nor stop on one whose retention compacted past an idle SQL actor; erasure no longer strands scrubbed reads at 503; the audit export and its followers recover at once from an overtaking configuration commit. Engine `kronik-0.4.1+wasmtime-50.0.1` |
 
-`v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
+`v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
 `install.sh`, `SHA256SUMS`, CycloneDX SBOMs and two-build byte-equality evidence
 (`reproducibility.json`); `install.sh` verifies each archive's attestation and
 refuses unsigned ones. The historical `v0.1.0` and `v0.3.0` releases are
-unsigned, and current consumers intentionally refuse their archives. `v0.4.1`
-changes the engine id, so data written by an earlier release needs a passing
-`kronik upgrade check` with it before the first start.
+unsigned, and current consumers intentionally refuse their archives. Each
+release changes the engine id, so data written by an earlier release needs a
+passing `kronik upgrade check` with the new binary before the first start.
 
 There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`; M10's fourth
 criterion (a real public GitHub Actions run) remains open, so the release is
@@ -35,7 +34,7 @@ not accepted as complete for that milestone.
 The milestone order and acceptance criteria are defined in the
 [build brief](https://github.com/G-man3207/Kronik/wiki/Build-Brief).
 M0–M15, M20, M21, M22 (except criterion 3), M23, M24 (except the test-VPS
-load), M25, M26 and M28 are in the `v0.5.0` tree. The evidence is mapped
+load), M25, M26, M27 (on a single node) and M28 are in the `v0.6.0` tree. The evidence is mapped
 criterion by criterion in the
 [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit).
 
@@ -62,8 +61,9 @@ criterion by criterion in the
 | M20 | MicroVM isolation (Firecracker) | shipped in `v0.5.0`, **opt-in**; accepted by the maintainers on 2026-11-14 ([ADRs 0095–0096](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0095-pinned-firecracker-guest.md)). Proofs passed in `isolation.yml` on GitHub-hosted Ubuntu 24.04 VMs (AMD, nested KVM). Not yet run on bare metal, Intel or aarch64. gVisor stays the default; without `/dev/kvm` an add answers `KVM_UNAVAILABLE` |
 | M21 | Rootless daemon | shipped in `v0.5.0`, **opt-in** (`serve --init --rootless`; ADRs 0060–0065). Proofs passed on GitHub-hosted Ubuntu 24.04. The root service stays the default |
 | M23 B2–B6 | External secret backends, cache, outages, PKCS#11 helper | shipped in `v0.5.0`. Checked against OpenBao, moto, GCP/Azure emulators and SoftHSM2, not against real clouds or with release-artifact PKCS#11 runs |
-| M24 | Long-lived connections (WebSocket, SSE) | shipped in `v0.5.0` (WIT `kronik:actor@0.1.1`). Criteria 2–4 pass in tests. Criterion 1 (1,000 clients) passed on a machine confined to two CPUs, not on the brief's test VPS, and no workflow runs `scripts/acceptance-m24.sh load` |
+| M24 | Long-lived connections (WebSocket, SSE) | shipped in `v0.5.0` (WIT `kronik:actor@0.1.1`). Criteria 2–4 pass in tests. Criterion 1 (1,000 clients) was run on a machine confined to two CPUs, not on the brief's test VPS, and no workflow runs `scripts/acceptance-m24.sh load`. There the p99 missed 250 ms in 7 of 18 runs on 2026-11-29, with v0.5.0 and v0.6.0 alike: the machine itself slows down for a few seconds at the start of every minute, which a third CPU for the daemon did not absorb ([#1012](https://github.com/G-man3207/Kronik/issues/1012)). Runs on a machine whose CPUs are not shared are [#1018](https://github.com/G-man3207/Kronik/issues/1018) |
 | M25–M26 | Streaming bodies and app blob storage | shipped in `v0.5.0`. Constant-memory runs at the brief's sizes passed on two CPUs (+1.6 MiB for a 300 MB upload, +1.4 MiB for a 1 GB response), not on the test VPS. Blob shipping is tested against directory buckets and a local S3 server |
+| M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. The browser acceptance runs by hand, not in a workflow, so the compliance audit keeps the four criteria partial |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
 
 ## Remaining work
@@ -74,8 +74,7 @@ These milestones are not accepted. Some have design notes or partial source.
 | --- | --- | --- |
 | M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only. There is no `kronik-cluster` crate ([ADR 0162](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0162-member-seams-wait-for-a-member-runtime.md)) |
 | M22 criterion 3 | WASI 0.3 components | open. Wasmtime 50 still marks its p3 modules experimental |
-| M27 | Admin web interface | partial, not accepted. The `v0.5.0` binary serves `/ui/` on the TLS `admin_listen`. `scripts/ci.sh ui` (syntax check and two driver scripts) runs in CI; the browser end-to-end test `scripts/e2e-ui-oidc.py` is run by hand |
-| M29–M30 | Fleet API and event stream/webhooks | partial source in `kronik-fleet`, not accepted. Member-only event seams were removed until a Member runtime exists (ADR 0162) |
+| M29–M30 | Fleet API and event stream/webhooks | partial source in `kronik-fleet`, not accepted. Member-only event seams were removed until a Member runtime exists (ADR 0162). The fleet proof `scripts/e2e-fleet.py` fails on Docker 26 ([#1003](https://github.com/G-man3207/Kronik/issues/1003)), and event webhooks can stop on `disclosure_conflict` ([#1004](https://github.com/G-man3207/Kronik/issues/1004)) |
 | M31 | Security hardening (fuzzing, external review, signed releases) | signing and attestation done; fuzzing and external review open |
 | M32 | Performance at scale (cluster targets) | single-node runner and comparator exist; cluster targets unmeasured |
 | M33 | Compatibility promise | corpus and verifier exist; the promise is not in force before v0.9 |
@@ -169,6 +168,10 @@ strongest ones are:
   cycles, deterministic simulation with 10,000 seeds over every workload and a
   million-step run, and the release build. One manual run starts every one of
   those jobs; the same commands run locally. The release workflow is manual.
+  Before each release a maintainer runs `ci.yml` on the commit to be tagged
+  (ADR 0110). The last green hosted run:
+  [run 46320423367](https://github.com/G-man3207/Kronik/actions/runs/46320423367),
+  2026-11-29, on `8097759e`, the `v0.6.0` release commit.
 - Performance methodology, measurements and current targets:
   [`docs/perf.md`](https://github.com/G-man3207/Kronik/blob/main/docs/perf.md) and the
   [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence) page.

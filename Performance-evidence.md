@@ -172,15 +172,26 @@ VPS unless a row says so:
 - **Streaming bodies (M25, 2026-11-14).** A release musl build confined to
   two CPUs grew peak RSS by 1.6 MiB for a 300 MB upload and by 1.4 MiB for a
   1 GB response, the same growth as the smaller size in each pair.
-- **Connections (M24, 2026-11-14).** 1,000 WebSocket clients in 50 rooms.
-  At concurrency 8, a 30-minute run delivered 3,600,300 of 3,600,300
-  messages, p99 172 ms, `VmHWM` 490 MiB, `VmRSS` +6.8 %. A 60-minute run at
-  the default concurrency also passed. The brief's run is on the test VPS,
-  which has not run it.
+- **Connections (M24).** 1,000 WebSocket clients in 50 rooms, on a test
+  machine confined to two CPUs. On 2026-11-14, at concurrency 8, a 30-minute
+  run delivered 3,600,300 of 3,600,300 messages, p99 172 ms, `VmHWM`
+  490 MiB, `VmRSS` +6.8 %, and a 60-minute run at the default concurrency
+  also passed. On 2026-11-29 the p99 missed 250 ms in 7 of 18 10-minute
+  runs, with `v0.5.0` and `v0.6.0` alike: that virtual machine runs slower
+  for a few seconds at the start of every minute, which a third CPU for the
+  daemon did not absorb ([#1012](https://github.com/G-man3207/Kronik/issues/1012)). The brief's run is on the test
+  VPS, which has not run it; runs on a machine whose CPUs are not shared are
+  [#1018](https://github.com/G-man3207/Kronik/issues/1018).
+- **Between releases (M32, 2026-11-29).** The published `v0.5.0` binary
+  against `v0.6.0`'s second candidate, alternating, on the gate machine:
+  committed turns/s +2.7 % and +5.4 %, gateway p99 -2.6 % and -2.5 %, the
+  single-node replay ratio +46.1 % and +64.4 % (applying a record no longer
+  compiles its SQL again, [#611](https://github.com/G-man3207/Kronik/issues/611)), and snapshot creation unchanged.
+  Both pairs passed `scripts/check-performance.py`.
 - **Release build against glibc and `v0.4.1`.** Same machine and toolchain:
   `main` at the time of that section committed about 7 % fewer turns/s than
   the published `v0.4.1` binary at 64 actors. The section records the three
-  builds; it is not a current `0.6.0-dev` number.
+  builds; it is not a number for a current build.
 
 ## What is not covered
 
