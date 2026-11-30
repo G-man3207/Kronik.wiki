@@ -88,7 +88,7 @@ These milestones are not accepted. Some have design notes or partial source.
 | --- | --- | --- |
 | M16–M19 | Cluster: replicated log and membership, placement, distributed replay, rolling upgrades | design only. There is no `kronik-cluster` crate ([ADR 0162](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0162-member-seams-wait-for-a-member-runtime.md)) |
 | M22 criterion 3 | WASI 0.3 components | open. Wasmtime 50 still marks its p3 modules experimental |
-| M29–M30 | Fleet API and event stream/webhooks | partial source in `kronik-fleet`, not accepted. Member-only event seams were removed until a Member runtime exists (ADR 0162). The fleet proof `scripts/e2e-fleet.py` fails on Docker 26 ([#1003](https://github.com/G-man3207/Kronik/issues/1003)), and event webhooks can stop on `disclosure_conflict` ([#1004](https://github.com/G-man3207/Kronik/issues/1004)) |
+| M29–M30 | Fleet API and event stream/webhooks | partial source in `kronik-fleet`, not accepted. Member-only event seams were removed until a Member runtime exists (ADR 0162). In `v0.6.0` the fleet proof `scripts/e2e-fleet.py` fails on Docker 26 ([#1003](https://github.com/G-man3207/Kronik/issues/1003)) and event webhooks can stop on `disclosure_conflict` ([#1004](https://github.com/G-man3207/Kronik/issues/1004)); `main` fixes both since the tag ([#1032](https://github.com/G-man3207/Kronik/pull/1032), [#1055](https://github.com/G-man3207/Kronik/pull/1055)) |
 | M31 | Security hardening (fuzzing, external review, signed releases) | signing and attestation done; fuzzing and external review open |
 | M32 | Performance at scale (cluster targets) | single-node runner and comparator exist; cluster targets unmeasured |
 | M33 | Compatibility promise | corpus and verifier exist; the promise is not in force before v0.9 |
@@ -106,7 +106,20 @@ strongest ones are:
   Run `--init` from the installed binary, `/usr/local/bin/kronik`
   ([#1044](https://github.com/G-man3207/Kronik/issues/1044)). As root, the CLI's refusal of an API socket whose
   path another user controls says only "permission denied"
-  ([#1041](https://github.com/G-man3207/Kronik/issues/1041)).
+  ([#1041](https://github.com/G-man3207/Kronik/issues/1041)). A stop during a pass of the blob collector can
+  log a warning that reads like a storage fault, `blob store I/O failed: …
+  task N was cancelled` ([#1011](https://github.com/G-man3207/Kronik/issues/1011)).
+- **Known at the `v0.6.0` release, fixed on `main`.** In `v0.6.0` the reads
+  that remove secret values answer 503 `SECRET_UNAVAILABLE` while each
+  periodic rebuild of the secret inventory runs, as its operations guide
+  says. On `main` the inventory in use serves until the rebuild installs the
+  next one ([#990](https://github.com/G-man3207/Kronik/issues/990), [#1057](https://github.com/G-man3207/Kronik/pull/1057)).
+- **M3's replay target.** The brief asks for replay at 20x real time on the
+  test VPS. On the production path, the test machine that stands in for it
+  measures 25.5x to 27.4x isolated, but continuous replay (14.7x to 16.7x)
+  and both together (13.0x to 14.6x) do not meet it
+  ([#611](https://github.com/G-man3207/Kronik/issues/611)). The 20x figures of October took a shortcut that a
+  proposal does not.
 - **M10 criterion 4.** A real end-to-end run of the GitHub Action needs a
   public example repository and a daemon the GitHub runners can reach.
 - **M22 criterion 3.** WASI 0.3 components cannot pass determinism and

@@ -77,6 +77,16 @@ continuous 23x to 42x and both 20x to 31x. Isolated replay scales to about
 1.6x on two workers and 1.85x on four, and not beyond; that limit was not
 investigated further.
 
+These figures took a shortcut. The benchmark used production's live store for
+the continuous diff instead of rebuilding it from the index, as a proposal
+does, and [#402](https://github.com/G-man3207/Kronik/issues/402) removed the shortcut. On the production path the
+target is not met: on 2026-11-30 the test machine, confined to two CPUs as a
+stand-in for the test VPS, measured the release's build of `main` after
+`v0.6.0` at 25.5x to 27.4x isolated, 14.7x to 16.7x continuous and 13.0x to
+14.6x both, in six runs. `v0.1` with the shortcut measured only 14.4x to
+15.0x both on that machine. Replay as a whole has to get about 1.3 to 1.4
+times faster there ([#611](https://github.com/G-man3207/Kronik/issues/611); `docs/perf.md`).
+
 ## Startup after a crash (M6)
 
 The build brief asks for a start with a 1 GiB log after the latest snapshot
