@@ -226,7 +226,10 @@ workflow ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/463
    `scripts/e2e-m1.sh` and `acceptance-m1.sh` take `M1_GUESTS=ts`, but no
    workflow runs them with it, while M15's acceptance runs them with the
    Python and Go examples
-   ([#1020](https://github.com/G-man3207/Kronik/issues/1020)).
+   ([#1020](https://github.com/G-man3207/Kronik/issues/1020)). On `main`
+   since the tag, CI's `ts` step runs M1's e2e and acceptance, M2's relay
+   e2e and M3's `verify-change` with the TypeScript examples
+   ([#1024](https://github.com/G-man3207/Kronik/pull/1024)).
 8. **`Deployment.effective_lsn` is never populated (M9.3, partial).** Every
    writer stores 0, which the design defines as "its own LSN". The ordering
    guarantee is enforced by a switch gate, but a client or auditor cannot
@@ -239,7 +242,9 @@ workflow ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/463
    physical HSM; ACME is tested against Pebble, not a public certificate
    authority; traces reach an ordinary OpenTelemetry backend (Jaeger) only in
    a demo outside CI (M28.1,
-   [#1021](https://github.com/G-man3207/Kronik/issues/1021)).
+   [#1021](https://github.com/G-man3207/Kronik/issues/1021); on `main`
+   since the tag, the `nightly` workflow's `otel-jaeger` job runs it,
+   [#1029](https://github.com/G-man3207/Kronik/pull/1029)).
 10. **Criteria open by their own record.** M10's criterion 4 needs a real
     public GitHub Actions run, M22's criterion 3 needs a pinned Wasmtime that
     ships WASI 0.3 as stable, and M24's criterion 1 needs the run on the test
@@ -263,7 +268,11 @@ workflow ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/463
 13. **Two book chapters point to the wiki (v0.1 DoD, partial).** The
     Quickstart and Privacy chapters (`docs/guides/quickstart.md`,
     `privacy.md`) only link to wiki pages since #615, and no ADR records the
-    move ([#1022](https://github.com/G-man3207/Kronik/issues/1022)).
+    move ([#1022](https://github.com/G-man3207/Kronik/issues/1022)). On
+    `main` since the tag,
+    [ADR 0166](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0166-user-guides-on-the-wiki.md)
+    keeps them on the wiki and records the departure, so the next audit
+    counts the criterion as deviated.
 
 Resolved since the `v0.5.0` audit: the 10 000-request identity replay and the
 fresh-machine demo (M3.2, M3.13) and the 30-minute hold (M10.2) run in the
