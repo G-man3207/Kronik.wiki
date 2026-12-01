@@ -14,9 +14,9 @@ Its state is below. The
 | [`v0.1.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.1.0) | Durable turns, effects and capabilities, fork, replay and behavior diff with policy and approvals, proposals that span several actors, the TypeScript and Rust SDKs, the JSON API and MCP server, operations on a VPS, foreign actors in gVisor, privacy mode |
 | [`v0.3.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.3.0) | Python and Go SDKs, the CLI against a remote API, watch and preview forks, effect simulators, rollback via replay, foreign actors copied into forks |
 | [`v0.4.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.0) | Standard `fetch` through `wasi:http`, OpenTelemetry traces with a complete verifiable audit export, KMS-wrapped master key (OpenBao/AWS/GCP/Azure), Wasmtime 50.0.1, and crash-path hardening: atomic secret-catalogue publication, paced rate windows, restart-safe custody |
+| [`v0.4.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.1) | Patch release: `kronik restore` validates the manifest paths and the component names it takes from the snapshot bucket; restarts no longer grow with the log, nor stop on one whose retention compacted past an idle SQL actor; erasure no longer strands scrubbed reads at 503; the audit export and its followers recover at once from an overtaking configuration commit. Engine `kronik-0.4.1+wasmtime-50.0.1` |
 | [`v0.5.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.5.0) | Long-lived connections (WebSocket, SSE, `send-now`, replay and diff, the four SDKs and `chat-ts`), streaming request and response bodies, app blob storage (holds, a collector, shipping and restore, erasure and reseal, the four SDKs and `media-ts`), external secret backends, the nonroot daemon and the microVM level opt-in, and durability fixes across the log, snapshots and reseal. WIT `kronik:actor@0.1.1`; engine `kronik-0.5.0+wasmtime-50.0.1` |
 | [`v0.6.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.0) | The admin web interface (M27, on a single node: OIDC sign-in, approvals with the verified identity, a diff view that respects `pii:read`, WCAG 2.2 AA), and hardening of privacy and erasure, forks and proposals, durability and replay speed (prepared statements, #611). The fetch gate refuses explicit ports and cleartext secret headers beyond loopback (#269). WIT `kronik:actor@0.1.1`; engine `kronik-0.6.0+wasmtime-50.0.3` |
-| [`v0.4.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.4.1) | Patch release: `kronik restore` validates the manifest paths and the component names it takes from the snapshot bucket; restarts no longer grow with the log, nor stop on one whose retention compacted past an idle SQL actor; erasure no longer strands scrubbed reads at 503; the audit export and its followers recover at once from an overtaking configuration commit. Engine `kronik-0.4.1+wasmtime-50.0.1` |
 | [`v0.6.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.1) | Patch release: `serve --init` refuses a binary that its service's sandbox would hide; reads that remove secret values keep serving while the secret inventory rebuilds; an event webhook stream no longer stops on `disclosure_conflict`; the CLI says why it refuses root an API socket; an orderly stop logs no warning; the fleet proof runs on Docker 26. Continuous replay is about 11 % faster, and M3's replay target is checked on the gate machine (ADR 0167). Engine `kronik-0.6.1+wasmtime-50.0.3` |
 
 `v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
@@ -30,7 +30,7 @@ passing `kronik upgrade check` with the new binary before the first start.
 Before its tag, the `v0.6.1` release commit passed the hosted `ci`,
 `isolation` and `nightly` workflows ([run 46387456929](https://github.com/G-man3207/Kronik/actions/runs/46387456929),
 [run 46387461421](https://github.com/G-man3207/Kronik/actions/runs/46387461421), [run 46387619285](https://github.com/G-man3207/Kronik/actions/runs/46387619285)),
-and a build of it an upgrade drill on a root service whose data `v0.6.0`
+and a build of it passed an upgrade drill on a root service whose data `v0.6.0`
 wrote, with privacy mode on: to `v0.6.1`, back to `v0.6.0` and to `v0.6.1`
 again, each after that binary's own `kronik upgrade check`. After its
 publication, the published `v0.6.1` passed these checks on clean hosts
@@ -163,7 +163,7 @@ strongest ones are:
 - **ACME is tested against Pebble.** There is no public domain or public
   certificate authority in the acceptance path.
 - **Distribution licensing.** Current packaging, including the published
-  `v0.5.0` and `v0.4.1` musl archives, puts `LICENSE`, `NOTICE` and
+  `v0.6.1`, `v0.6.0`, `v0.5.0` and `v0.4.1` musl archives, puts `LICENSE`, `NOTICE` and
   `THIRD_PARTY_LICENSES.txt` in the archive. The historical unsigned
   `v0.3.0` archives are a separate, unchanged set.
 - **CLA.** The CLA needs review before the first external contribution.
