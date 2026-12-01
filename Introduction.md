@@ -65,7 +65,7 @@ What the code does today, on one node:
 - **Operations (M6).** Snapshots, shipping, `kronik restore` and
   `kronik upgrade check` exist. TLS from certificate files works. ACME is
   tested against Pebble, not a public Let's Encrypt host. `kronik doctor`
-  and `/metrics` exist. There is no cluster.
+  and `/metrics` exist.
 - **Foreign actors (M7, M20, M21).** Linux programs from OCI images run in
   gVisor. With `isolation = "microvm"` (M20, opt-in) they run in a
   Firecracker VM of their own on a host with KVM; its proofs passed on
@@ -120,9 +120,23 @@ What the code does today, on one node:
   audit verify` checks against the log.
 
 The CLI, the JSON API and MCP are the supported surface. An embedded admin web
-interface (M27) is partial and unreleased: with TLS, the `server.admin_listen`
-listener serves it under `/ui/`, as an ordinary client of the same API
+interface (M27) shipped in `v0.6.0` and is accepted on a single node: with
+TLS, the `server.admin_listen` listener serves it under `/ui/`, as an
+ordinary client of the same API
 ([operations guide](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md)).
+It shows a standalone node where its cluster view would be.
+
+`main` also holds the cluster of M16, which no release has yet. A Raft group
+of our own, on Kronik's log, replicates a node's log to the other members,
+which fail over to a leader among them (`kronik cluster init`, `token`,
+`join`, `status` and `leave`). With `kronik cluster init --shards N` the
+actors spread over shards, a node per led shard, and a message to another
+shard goes through the sender's outbox and arrives once. It was verified on
+three VMs with 16 shards before it was merged. With more than one shard,
+secrets, privacy mode, erasure and state rebases are refused with
+`NOT_IMPLEMENTED`, and placement, distributed replay and rolling upgrades
+(M17–M19) are not built
+([design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)).
 
 ## Who it is for
 
@@ -179,7 +193,8 @@ replay, CI integration, visibility, control from outside and a compatibility
 promise that holds until v2. Several of those milestones have already
 shipped in v0.3.0 through v0.6.0. The build brief describes the whole road,
 and the [project status](Project-status) page says which parts are in the
-tree and which are not. There is no cluster runtime yet.
+tree and which are not. The cluster (M16) is on `main` and in no release
+yet; M17 to M19 are not built.
 
 ## Where to read next
 

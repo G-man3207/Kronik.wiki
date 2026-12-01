@@ -36,8 +36,8 @@ M3 adds the fork engine with replay and the behavior diff, and policy and
 approvals. M5 adds the MCP server, which serves the JSON API's operations as
 tools. M6 adds shipping and restore, M7 foreign actors in gVisor, M20 the
 opt-in microVM level, M24 long-lived connections, and M25 and M26 the blob
-store. M28 adds the OpenTelemetry and audit export. There is no cluster
-runtime.
+store. M28 adds the OpenTelemetry and audit export. M16, on `main` and in no
+release yet, adds the cluster runtime.
 
 ## A turn, step by step
 
@@ -96,14 +96,19 @@ runtime.
 | `kronik-blob` | Content-addressed blob files for large bodies and app blobs, outside the log | M25, M26 |
 | `kronik-metrics` | Process metrics for `/metrics` and for the OTLP metrics export | M6, M28 |
 | `kronik-otel` | Traces and the audit export, built from committed log records | M28 |
-| `kronik-ui` | Admin UI assets served by the partial, unreleased admin listener | M27 |
+| `kronik-cluster` | The Raft core, the replicated log, the members and their transport. On `main`, and in no release yet | M16 |
+| `kronik-ui` | The admin web interface's assets, served by the admin listener under `/ui/`. Shipped in `v0.6.0`, for a single node | M27 |
 | `kronik-fleet` | Partial fleet enrollment, transport, operational events and webhooks. Not an accepted milestone | M29, M30 |
 | `kronik-keyhelper` | Optional GNU process that talks to a PKCS#11 module. It is not linked into the musl daemon | M23 |
 | `kronik-guest-init` | Static PID 1 for a microVM guest | M20 |
 | `kronik-testhost` | Harness for the crate tests. Not part of the daemon | — |
 
-There is no `kronik-cluster` crate. The cluster track (M16–M19) is a design,
-not a runtime
+M16 is built on `main` and in no release yet: its decisions are ADRs 0168 to
+0173, its [design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)
+lists what it does not cover yet (its §9), and the
+[project status](Project-status) page has what was verified on three VMs.
+Placement, distributed replay and rolling upgrades (M17–M19) are a design
+still
 ([ADR 0162](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0162-member-seams-wait-for-a-member-runtime.md)).
 
 **Functional core, imperative shell.** The daemon crates do all I/O through
