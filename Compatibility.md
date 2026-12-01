@@ -66,7 +66,7 @@ pass.
 Each release is a new engine, so a data directory that another release wrote
 starts only after a passing `kronik upgrade check` with the new binary; the
 operations guide has the procedure ([Upgrading to a new
-release](operations.md#upgrading-to-a-new-release)) and what changes for the
+release](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#upgrading-to-a-new-release)) and what changes for the
 data of v0.4.1 ([Upgrading from v0.4.1](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#upgrading-from-v041)).
 
 ## At least twelve months before removal

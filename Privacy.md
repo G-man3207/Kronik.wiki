@@ -461,7 +461,7 @@ against code written to move rows out.
   `execution_id` and `causal_id` identify the turn without it.
 - Metrics never carry subjects.
 - **OpenTelemetry export** (`[otel]`, [operations
-  guide](operations.md#opentelemetry)) carries no sealable value, in any
+  guide](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#opentelemetry)) carries no sealable value, in any
   mode: spans have actor kinds, route patterns and methods, status codes,
   outcome kinds, error codes, effect kinds, target hosts and secret names,
   never a body, header, path, query, reply, state, guest-written error
