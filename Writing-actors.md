@@ -114,11 +114,14 @@ interpreter inside the component, so it costs far more than Rust:
 | A host call (`ctx.now()`, `ctx.state.get(...)`) | 35 000 to 120 000 |
 | Each SQL value in a query result | about 40 000 |
 | A simple statement | about 1 000 |
+| JSON, parsed or written | about 110 a byte |
 
-So prefer few host calls with more in each. `todo-ts` keeps a whole list in
-one state value; `notes-ts` has SQLite build a page of notes as one JSON text
-(`json_group_array`), which costs 22 million fuel for 1000 notes, where 1000
-rows of 5 columns would not fit in a turn.
+So a JSON body above about 200 KB that a turn parses and writes back does not
+fit the default limit, which `kronik limits set <type> --fuel <n>` raises
+(`kronik explain FUEL_EXHAUSTED`). Prefer few host calls with more in each.
+`todo-ts` keeps a whole list in one state value; `notes-ts` has SQLite build a
+page of notes as one JSON text (`json_group_array`), which costs 22 million
+fuel for 1000 notes, where 1000 rows of 5 columns would not fit in a turn.
 
 ## The Python SDK
 
@@ -221,6 +224,47 @@ million fuel in `counter-py` and 0.8 million in `counter-go`, a counter
 increment about 0.5 million (Python) and 1 million (Go), and a notes request
 with its SQL 0.6 to 0.7 million (Python) and 0.8 to 1.3 million (Go),
 against 2.3 million for an empty JavaScript turn.
+
+## Time inside a turn
+
+Time does not move while a turn runs. `ctx.now()` (Go: `ctx.Now()`) is the
+turn's logical time (`kronik explain logical-time`), the same from the turn's
+first line to its last and in every replay. The language's own clocks do not
+advance either, and a sleep does not wait:
+
+| | Clocks, all still | A sleep |
+|---|---|---|
+| Rust | `SystemTime::now()`; `Instant::now()`, so `elapsed()` is 0 | `std::thread::sleep` returns at once |
+| TypeScript | `Date.now()`, `new Date()`; `performance.now()` is 0 | `setTimeout` is due at once |
+| Python | `time.time()`, `time.monotonic()`, `time.perf_counter()`, `datetime.now()` | `time.sleep` returns at once |
+| Go | `time.Now()`, so `time.Since(t)` is 0 | `time.Sleep` and `time.After` fail the turn: TinyGo's scheduler waits for a clock that never gets there |
+
+So a turn cannot measure how long its code takes, and a deadline it computes
+never passes. A loop that waits for one (`while (Date.now() < end) {}`) uses
+up the turn's fuel and fails with `FUEL_EXHAUSTED`, and one that polls with a
+sleep in between asks again without a pause.
+
+To wait, end the turn and let a timer start the next one. A timer is a
+message to the actor itself after a delay, registered if the turn commits; it
+arrives in the `timer` handler, in a turn with a later logical time:
+
+```ts
+http(req, ctx) {
+  ctx.timers.schedule(60_000, { name: "check", body: { attempt: 1 } });
+  return ctx.status(202);
+},
+timer(timer, ctx) {
+  const { attempt } = timer.message.json<{ attempt: number }>();
+  // A minute later: look again, and schedule the next attempt if needed.
+  return ctx.none();
+},
+```
+
+Rust has `ctx.timers().schedule(Duration::from_secs(60), &message)`, Python
+`ctx.timers.schedule(60_000, {"name": "check"})` and Go
+`ctx.Timers.Schedule(time.Minute, kronik.OutgoingMessage{Name: "check"})`.
+`schedule` returns the timer's id, and `cancel` takes it. In a test, `advance`
+moves the clock and fires the timers that came due ([Testing](#testing)).
 
 ## Large bodies
 
