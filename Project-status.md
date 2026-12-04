@@ -45,6 +45,14 @@ Jaeger and a complete audit export to S3. The PKCS#11 proof
 `scripts/e2e-pkcs11.py` passed with the release's musl `kronik` and glibc
 `kronik-keyhelper` asset (all 9 checks), and the M27 browser acceptance
 with the published binary (1,264 checks up to the cluster gate).
+On 2026-12-04 the published `v0.6.1` also passed an upgrade drill from data
+that the published `v0.5.0` wrote, the last release on Wasmtime 50.0.1: a root
+service with privacy mode on, turns of each kind, forks and proposals, SQL
+actors, blobs and connections. Its `kronik upgrade check` passed with 50 root
+inputs and 56 turns (7 unverifiable, those that met an erased subject's data),
+the start appended one engine upgrade and a second start none, and identity
+replays in both modes showed no change ([ADR 0001](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0001-wasmtime-determinism.md),
+amendment of 2026-12-04).
 
 There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`; M10's fourth
 criterion (a real public GitHub Actions run) remains open, so the release is
