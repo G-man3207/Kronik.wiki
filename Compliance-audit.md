@@ -7,20 +7,20 @@ as the [English](https://github.com/G-man3207/Kronik/wiki/Build-Brief) and
 wiki pages; the criteria are its checkbox lists in the milestones, the v0.1
 definition of done, the later releases and the v1.0 definition of done.
 
-- **Snapshot:** this page describes the `v0.6.1` release on 2026-11-30 at
-  commit `038949e9` (tag `v0.6.1`), a patch release on the `v0.6.0` line. The
-  `v0.6.0` audit re-read every row one by one at that release's tree and
-  checked that the artifacts it cites exist there and do what it says. For
-  `v0.6.1` the rows whose evidence changed since were read again at this
-  tree, with the hosted runs below; the other rows are carried over, and the
-  changes between the two releases (the fixes in the CHANGELOG's `v0.6.1`
-  section, `docs/perf.md` and ADR 0167) change no other verdict. The
-  previous version of this page described the `v0.6.0` release.
+- **Snapshot:** this page describes the `v0.6.5` release on 2026-12-04 at
+  commit `be52b753` (tag `v0.6.5`), a release on the `v0.6` line with the
+  cluster (M16), which the maintainers have not accepted yet. The `v0.6.0`
+  audit re-read every row one by one at that release's tree and checked that
+  the artifacts it cites exist there and do what it says. For `v0.6.5` the
+  rows of the cluster track (M16 to M19), the v1.0 definition of done and the
+  rows whose evidence changed since `v0.6.1` (M23, M26, M28, M33) were read again
+  at this tree, with the hosted runs below; the other rows are carried over.
+  The previous version of this page described the `v0.6.1` release.
 - **Method:** a static read of the tree — code, tests, scripts, fixtures,
   docs and ADRs — mapping each criterion to the artifacts that implement or
   prove it, and a read through GitHub's API of the hosted runs the project
-  cites: the `ci` run on the release commit ([run 46387456929](https://github.com/G-man3207/Kronik/actions/runs/46387456929)), the `isolation` run on
-  it ([run 46387461421](https://github.com/G-man3207/Kronik/actions/runs/46387461421)) and the `nightly` run on it ([run 46387619285](https://github.com/G-man3207/Kronik/actions/runs/46387619285)), with their
+  cites: the `ci` run on the release commit ([run 47406525386](https://github.com/G-man3207/Kronik/actions/runs/47406525386)), the `isolation` run on
+  it ([run 47406530688](https://github.com/G-man3207/Kronik/actions/runs/47406530688)) and the `nightly` run on it ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)), with their
   evidence artifacts. No KVM host, VPS, cloud account, KMS, HSM or browser was
   used by the auditor.
 - **Nature of the verdicts:** they are *implementation* verdicts. They say
@@ -55,38 +55,38 @@ with several sub-behaviors is one row.
 | v0.1 milestones M0–M8 | 81 | 78 | 2 | 0 | 1 | 0 |
 | v0.1 definition of done | 10 | 7 | 0 | 0 | 1 | 2 |
 | **v0.1 total (M0–M8 + DoD)** | **91** | **85** | **2** | **0** | **2** | **2** |
-| Later milestones M9–M34 | 98 | 61 | 17 | 18 | 0 | 2 |
+| Later milestones M9–M34 | 98 | 69 | 18 | 9 | 0 | 2 |
 | v1.0 definition of done | 7 | 0 | 3 | 2 | 0 | 2 |
-| **Grand total** | **196** | **146** | **22** | **20** | **2** | **6** |
+| **Grand total** | **196** | **154** | **23** | **11** | **2** | **6** |
 
-Headline: since `v0.6.0`, hosted runs of the manual workflows cover what that
-audit found missing. The `nightly` workflow's `ui-oidc` job runs the admin web
-interface's browser acceptance up to the cluster gate, so M27's four criteria
-are implemented on a single node; its `otel-jaeger` job checks a call through
-three actors as one connected trace in Jaeger (M28.1); and CI's `ts` step runs
-M1 to M3's acceptance with the TypeScript examples (M4.2). The book criterion
-of the v0.1 definition of done is deviated: ADR 0166 keeps the Quickstart and
-Privacy chapters on the wiki. The 18 absent later-milestone criteria are the
-cluster track (M16–M19, 16 criteria), WASI 0.3 (M22, 1) and fuzzing (M31, 1).
-The M20 and M21 proofs need KVM, root and systemd; they ran on GitHub-hosted
-runners in the manual `isolation` workflow on the release commit, not in the
-`ci` workflow and not on bare metal.
+Headline: since `v0.6.1`, the cluster is in the tree. M16's replicated log
+and membership ships in `v0.6.5`, not yet accepted by the maintainers: six of
+its eight criteria are implemented, with the `nightly` workflow's `cluster`
+job running the eight cluster scripts against three members in containers on
+the release commit, and two are partial, because their runs on real hosts
+were by hand (criterion 7's VMs, criterion 8's `v0.1.0` node). M17.1 is
+partial: leaderships spread by shard count, not by load. M23.1 is
+implemented, since the `nightly` workflow's `kms` job ran the KMS proof on the
+release commit, and so is M26.12, since tests read an erased blob after a
+rebuild. The 9 absent later-milestone criteria are M17 (2), M18 (3), M19 (2),
+WASI 0.3 (M22, 1) and fuzzing (M31, 1). The M20 and M21 proofs need KVM, root
+and systemd; they ran on GitHub-hosted runners in the manual `isolation`
+workflow on the release commit, not in the `ci` workflow and not on bare
+metal.
 
-### Changes since the `v0.6.0` audit
+### Changes since the `v0.6.1` audit
 
-| Criterion | `v0.6.0` | Now | Why |
+| Criterion | `v0.6.1` | Now | Why |
 | --- | --- | --- | --- |
-| M4.2 The TypeScript examples pass M1–M3's acceptance scripts | partial | implemented | CI's `ts` step runs M1's e2e and acceptance, M2's relay e2e and M3's `verify-change` with the TypeScript examples ([#1024](https://github.com/G-man3207/Kronik/pull/1024)); it passed in the `ci` run on the release commit ([run 46387456929](https://github.com/G-man3207/Kronik/actions/runs/46387456929)). |
-| M27.1–M27.4 The web interface's four criteria | partial | implemented | The `nightly` workflow's `ui-oidc` job runs the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider, through `scripts/e2e-ui-oidc-sandbox.sh`, up to the cluster gate ([#1051](https://github.com/G-man3207/Kronik/pull/1051)): OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, and WCAG 2.2 AA. It passed on the release commit ([run 46387619285](https://github.com/G-man3207/Kronik/actions/runs/46387619285)). |
-| M28.1 One connected trace in an ordinary OpenTelemetry backend | partial | implemented | The `nightly` workflow's `otel-jaeger` job runs `scripts/s3.sh scripts/jaeger.sh demo/vps-otel.sh`: a call through three actors is one connected trace in Jaeger, also with a caller's W3C `traceparent` ([#1029](https://github.com/G-man3207/Kronik/pull/1029)). It passed on the release commit ([run 46387619285](https://github.com/G-man3207/Kronik/actions/runs/46387619285)). |
-| v0.1 DoD: docs in mdBook | partial | deviated | [ADR 0166](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0166-user-guides-on-the-wiki.md) keeps the book's Quickstart and Privacy chapters on the wiki and records the departure ([#1022](https://github.com/G-man3207/Kronik/issues/1022)). |
+| M16.1–M16.6 Three nodes form a cluster; a node killed under load; messages between shards once; a two-type deployment at one epoch; logical time; a rate across three nodes | absent | implemented | The cluster was merged ([#1068](https://github.com/G-man3207/Kronik/pull/1068)) and ships in `v0.6.5`. The M16 row names the tests in CI and the scripts of the `nightly` workflow's `cluster` job, which passed on the release commit ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)). |
+| M16.7 Partitions, clock jumps and broken disks in `kronik-sim` and on real VMs | absent | partial | The simulator's half runs in CI; the half on real VMs ran by hand only. |
+| M16.8 A v0.1 node becomes a member without its history rewritten | absent | partial | `cluster init` keeps the node's log as shard 0; a `v0.1.0` node became member 1 only by hand, and no test runs `cluster init` on a node with history. |
+| M17.1 A new node gets shards until the load is within 20 % | absent | partial | Each shard's leadership moves to its preferred leader, so a member that joins gets its share of leaderships; the balance is by shard count, not load, and nothing measures the 20 % bound. |
+| M23.1 The master key in a KMS, never written to disk | partial | implemented | The `nightly` workflow's `kms` job ran `scripts/e2e-keys.py` on the release commit with a static release build, against OpenBao and pinned emulators of the cloud KMSs ([#1107](https://github.com/G-man3207/Kronik/issues/1107)). |
+| M26.12 An erased subject's blobs stay unreadable after `state.db` is rebuilt | partial | implemented | Tests read the erased blobs from a guest and the API after the rebuild, also blobs that only a fork's records reference ([#1114](https://github.com/G-man3207/Kronik/issues/1114)). |
 
-The other rows are carried over from the `v0.6.0` audit. M23's criterion 1
-stays partial: the `nightly` workflow's `pkcs11` job now runs the PKCS#11
-proof against SoftHSM2 ([#1035](https://github.com/G-man3207/Kronik/pull/1035)), but the criterion names a KMS, which CI tests
-only against an in-process fake KMS, and `scripts/e2e-keys.py` ran in no
-workflow of `v0.6.1` (on `main`, the `nightly` workflow's `kms` job runs it,
-[#1107](https://github.com/G-man3207/Kronik/issues/1107)).
+The other rows are carried over from the `v0.6.1` audit; M33's row names the
+corpus's newer cases, with the same verdict.
 
 ## Milestone classification
 
@@ -135,24 +135,24 @@ workflow of `v0.6.1` (on `main`, the `nightly` workflow's `kms` job runs it,
 | M13 Rollback via replay | 3 | 3 implemented | Rebase-based rollback, recovery and input accounting are tested. |
 | M14 Foreign actors in forks | 3 | 3 implemented | Sandbox fork copies are covered; acceptance needs `runsc` and Docker (the `foreign` CI job). |
 | M15 Python and Go SDKs | 2 | 2 implemented | SDKs, examples and allowlist/determinism checks are present. |
-| M16 Replicated log and membership | 8 | 8 absent | No cluster crate; ADR 0162 removed the member-only code until a member runtime exists. |
-| M17 Placement and relocation | 3 | 3 absent | No cluster crate or node CLI; design only. |
-| M18 Cluster forks and distributed replay | 3 | 3 absent | No multi-shard replay path; data-model groundwork only. |
+| M16 Replicated log and membership | 8 | 6 implemented, 2 partial | Ships in `v0.6.5` ([#1068](https://github.com/G-man3207/Kronik/pull/1068)) and not yet accepted by the maintainers (ADRs 0168–0181, of which 0177–0181 are proposed; `docs/design/m16-cluster.md`): the crate `kronik-cluster` with a Raft core of Kronik's own on its log (ADR 0168), `kronik cluster init`, `token`, `join`, `status` and `leave`, 256 shards by default with a node per led shard, outboxes between shards, a configuration barrier and a cluster-wide `--rate`. In CI's `test` step: the Raft core's seeded simulation with its planted bugs; `kronik-sim`'s Raft groups under partitions, crashes that lose or tear unsynced writes, failing fsyncs and clock jumps (`tests/cluster.rs`), and three shards' nodes under crashes, lost and duplicated calls and clock jumps of up to 30 s (`tests/shards.rs`), where every message between shards arrives once (3), no turn begins under an epoch before its barrier (4) and no actor's logical time goes back (5); the cluster-wide rate's unit tests (`crates/kronik/src/cluster.rs`, 6); and three members of the real binary with one shard (`cluster_secrets.rs`). The `nightly` workflow's `cluster` job runs the eight `scripts/cluster-*.py`, each against a cluster of its own of three members with 16 shards in containers on one runner (`scripts/cluster-docker.py`): the members form the cluster and spread its leaderships (1); members killed with `kill -9` while clients chat or counters count lose nothing that was answered, and the new leader re-runs the turns in progress from their replicated `TurnBegin`, so that a `send-now` under way answers `now unknown` and goes out at most once (2); and messages between shards arrive once through a 40 s partition of the leader of shard 0 (3). It passed on the release commit ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)). Those members share one kernel, clock and disk: the two-type promote (4), clocks 30 s apart (5), `--rate 2/s` (6) and the partitions, clock jumps and failing writes of criterion 7 ran on real hosts, three VMs, only by hand, so criterion 7 is partial. Criterion 8 is partial: a `v0.1.0` node became member 1 with its log's bytes unchanged only by hand; CI tests the Raft core's entries from before the cluster, not `cluster init` on a node with history, and `cluster init --shards` above 1 refuses a node whose retention deleted the start of its log (§9). With more than one shard, `rollback --by-replay` is refused ([#1071](https://github.com/G-man3207/Kronik/issues/1071)) and a fork replays shard 0's history only ([#1076](https://github.com/G-man3207/Kronik/issues/1076), M18). Shard 0's group is the metadata group (ADR 0169's amendment), a departure from a bullet of the brief, not from a counted criterion. |
+| M17 Placement and relocation | 3 | 1 partial, 2 absent | Each shard's leadership moves on its own to its preferred leader, the voter that the shard's number picks (`preferred_leader` in `crates/kronik-cluster/src/member.rs`, unit-tested), so a member that joins gets its share of leaderships; the balance is by shard count, not load, every member holds every shard, and nothing measures the 20 % bound (1, partial). There is no `node drain`: `cluster leave` hands the member's leaderships over and removes it (2). `ClusterMember.labels` is in the format, but nothing sets it or places replicas by zone (3). |
+| M18 Cluster forks and distributed replay | 3 | 3 absent | Forks and `kronik propose` replay shard 0's history only and say so (`warnings`, and `base.shards` in `kronik.diff/v1`; [#1076](https://github.com/G-man3207/Kronik/issues/1076)); there is no consistent cut across shards, no comparison of one node with three and no speedup measurement. |
 | M19 Rolling upgrades | 2 | 2 absent | Single-node `upgrade check` exists; no cluster rolling upgrade. |
 | M20 MicroVM isolation | 3 | 3 implemented (hosted runners only) | `isolation = "microvm"`: an ext4 root, a pinned Firecracker 1.17.0 and Linux 6.18.25 guest, calls over vsock, no network device, full-snapshot checkpoints and sandbox forks (ADRs 0095, 0096, accepted 2026-11-14). The refusal without KVM (`KVM_UNAVAILABLE` with the gVisor hint, nothing declared) is tested on every `ci` run by `microvm_admission.rs`, which hides the runner's `/dev/kvm` from a debug build of the daemon (`KRONIK_TEST_KVM_DEVICE`; release builds ignore it). Everything that needs KVM was proven only in the manual `isolation` workflow on GitHub-hosted Ubuntu 24.04 virtual machines with nested KVM, on the release commit ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/46320425923), an AMD host); not on bare metal or aarch64. Opt-in; gVisor stays the default. |
 | M21 Rootless daemon | 2 | 2 implemented (criterion 1 on hosted runners only) | `kronik serve --init --rootless` installs the nonroot service (ADRs 0060–0065). Criterion 1 (the v0.1 demos without root) was proven only in the manual `isolation` workflow, on hosted Ubuntu 24.04 VMs with AppArmor's user-namespace restriction active and lifted, on the release commit ([run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/46320425923), AMD hosts). Criterion 2's hostile actor runs in CI's `foreign` job (`a_hostile_actor_reaches_nothing_of_the_host_or_its_neighbour`, under the root daemon, bounded); the full version, under the nonroot service, runs in the `isolation` workflow. `runsc` runs as root of a pinned user namespace rather than `runsc --rootless` (ADR 0061, a deviation the maintainers ratified on 2026-11-13; it concerns a milestone bullet, not a counted criterion). The root service stays the default. |
 | M22 WASI 0.3 and `wasi:http` | 3 | 2 implemented, 1 absent | `fetch` through the effect layer and secret headers are implemented. WASI 0.3 is blocked on the pinned Wasmtime, 50.0.3: ADR 0070's amendment of 2026-11-26 names Wasmtime 51.0.0 as the point to check the gate again, by hand since the nightly gate job was removed (#456). |
-| M23 Key and secret backends | 3 | 2 implemented, 1 partial | B1 KMS custody and B2–B6 external backends, cache and PKCS#11 helper are present. Criteria 2 and 3 are tested in CI against a fake OpenBao server with a real daemon (`crates/kronik/tests/secret_backends.rs`). Criterion 1 (partial) is tested in CI only against an in-process fake KMS (`key_source/tests.rs`), and CI's `keyhelper` step tests the helper's protocol with fixtures, not SoftHSM2. Real provider APIs were exercised only against pinned emulators and SoftHSM2, never against a real cloud KMS or a physical HSM: by `scripts/e2e-keys.py` and `e2e-secrets.py` (with `--cloud` for the cloud backends), which no workflow ran in `v0.6.1` and which the `nightly` workflow's `kms` and `secret-backends` jobs run on `main` ([#1107](https://github.com/G-man3207/Kronik/issues/1107); `--cloud` by hand only), and by `e2e-pkcs11.py`, which the `pkcs11` job runs. |
+| M23 Key and secret backends | 3 | 3 implemented | B1 KMS custody and B2–B6 external backends, cache and PKCS#11 helper are present. Criteria 2 and 3 are tested in CI against a fake OpenBao server with a real daemon (`crates/kronik/tests/secret_backends.rs`). Criterion 1 is tested in CI against an in-process fake KMS (`key_source/tests.rs`), and the `nightly` workflow's `kms` job runs `scripts/e2e-keys.py` with a static release build against OpenBao and pinned emulators of the cloud KMSs, and checks that no plaintext seed reaches the disk; it passed on the release commit ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555); [#1107](https://github.com/G-man3207/Kronik/issues/1107)). CI's `keyhelper` step tests the helper's protocol with fixtures; the `nightly` workflow's `pkcs11` job runs `e2e-pkcs11.py` against SoftHSM2 and its `secret-backends` job `e2e-secrets.py`. No real cloud KMS or physical HSM was used: `--cloud` runs by hand only. |
 | M24 Long-lived connections | 4 | 3 implemented, 1 partial | WebSocket and SSE (ADRs 0113–0116, `kronik:actor@0.1.1`). In CI: identity replay of a recorded session and changed frames (`kronik-fork/tests/connections.rs`), a crash after `send-now` (`kronik-sched/tests/connections.rs`, `crates/kronik/tests/kill_connections.rs`), the restart close 1012 with reconnecting clients (`crates/kronik/tests/connections.rs`), and criteria 2 and 4 end to end with `chat-ts` in the `ts` step (`scripts/acceptance-m24.sh replay` and `restart`). Criterion 1 is defined on the test VPS: `scripts/acceptance-m24.sh load` exists, and no workflow runs it. On the test machine confined to two CPUs, standing in for the 2-vCPU test VPS, a 60-minute run with `v0.5.0`'s candidate passed all ten checks (7,200,160 of 7,200,160 deliveries, p99 197 ms, `docs/perf.md`), but on 2026-11-29 the p99 missed 250 ms in 7 of 18 10-minute runs, with `v0.5.0` and `v0.6.0` alike: the virtual machine slows down for a few seconds at the start of every minute, and a third CPU for the daemon did not absorb it ([#1012](https://github.com/G-man3207/Kronik/issues/1012)). Runs on a machine whose CPUs are not shared are [#1018](https://github.com/G-man3207/Kronik/issues/1018). The test VPS itself has not run it. |
 | M25 Streaming bodies | 5 | 5 implemented (the brief's sizes on the test machine only) | ADRs 0117–0122. `crates/kronik/tests/blobs_streaming.rs` runs a real `kronik serve` with constant memory checked by peak RSS: an upload as a handle with hash and size (1), a fetched PDF streamed to the blob store and replayed by a fork to the same hash (2), only the hash in the log above the threshold and the same bytes read in replay (3), and a streamed response (4); CI runs them at scaled sizes (8/80 MB, 4/40 MB, 12/120 MB). The brief's sizes (300 MB, 40 MB, 1 GB) ran only on the project's test machine with a musl release build (`KRONIK_M25_FULL=1`, `scripts/acceptance-m25.sh`; with `v0.6.0`'s candidate, growth at most 1.0 MiB, `docs/perf.md`). `BLOB_NOT_HELD` for a hash from an earlier turn (5): `crates/kronik-sched/tests/blobs.rs`. |
-| M26 Blob storage for apps | 13 | 12 implemented, 1 partial | `media-ts` stores and fetches blobs, and CI's `identity` step replays it with an empty diff (1). In CI: authorization through `message.blobs` only (2) and bytes in state keeping nothing (10) in `kronik-sched/tests/blob_holds.rs`; crashes before commit after `release` (3) and `retain` (4), after the blob's fsync (8) and after the record before the edge, also with `state.db` deleted (9), killing a real daemon in `kronik/tests/blobs_kill.rs`; roots of forks, snapshots and retained records, and collection after the window (5) in `blob_gc.rs`; a timer that outlives the window, at a scaled window of seconds (6), in `blob_holds.rs` and `kronik/tests/blobs.rs`; a replay in progress keeping what it reads (7) in `kronik-fork/tests/blobs.rs`; the dry run's exact set with reasons (11) in `blob_holds.rs` and the CLI in `blobs_cli.rs`; `restore` of a timer-only blob after compaction (13) in `kronik/tests/blobs.rs` and `kronik-ship/tests/blobs.rs`, against S3 in CI's `s3` step. DST's `blobs` scenario covers the crash points. Partial (12): erasure deletes a subject's blob files and index rows in main and in fork spaces (`blob_erasure.rs`), and the test `an_erased_subjects_blobs_stop_counting_against_the_holders_quota` deletes `state.db`, its WAL and SHM files and `snapshots/`, restarts with that state rebuilt from the log, and asserts that the rebuilt index still marks the blob erased and uncharged. No test in `v0.6.1` reads that erased blob from a guest or the API after the rebuild, nor erases a subject whose blobs are rooted only by a fork; `main` has both (gap 2). |
-| M27 Web interface | 4 | 4 implemented | Shipped in `v0.6.0` and accepted by the maintainers on a single node on 2026-11-29. The `nightly` workflow's `ui-oidc` job runs the browser acceptance with Playwright and axe-core (`scripts/e2e-ui-oidc.py`, with a synthetic OIDC provider, through `scripts/e2e-ui-oidc-sandbox.sh`) up to the cluster gate, which needs M16; sign-in and an approval through a real provider (Dex) were checked separately. CI's `ui` step runs three narrower browser scripts (`test-ui-session-retry.cjs`, `test-ui-paging-focus.cjs`, `test-ui-proposal-view.cjs`). |
-| M28 OpenTelemetry and audit export | 2 | 2 implemented | The exported audit log is compared with the log's records in CI (M28.2). A call through three actors arrives as one connected trace at an in-process OTLP receiver in CI (`a_call_through_three_actors_reaches_an_otlp_receiver_as_one_trace`), and in Jaeger in the `nightly` workflow's `otel-jaeger` job (`scripts/jaeger.sh`, `demo/vps-otel.sh`; M28.1). |
+| M26 Blob storage for apps | 13 | 13 implemented | `media-ts` stores and fetches blobs, and CI's `identity` step replays it with an empty diff (1). In CI: authorization through `message.blobs` only (2) and bytes in state keeping nothing (10) in `kronik-sched/tests/blob_holds.rs`; crashes before commit after `release` (3) and `retain` (4), after the blob's fsync (8) and after the record before the edge, also with `state.db` deleted (9), killing a real daemon in `kronik/tests/blobs_kill.rs`; roots of forks, snapshots and retained records, and collection after the window (5) in `blob_gc.rs`; a timer that outlives the window, at a scaled window of seconds (6), in `blob_holds.rs` and `kronik/tests/blobs.rs`; a replay in progress keeping what it reads (7) in `kronik-fork/tests/blobs.rs`; the dry run's exact set with reasons (11) in `blob_holds.rs` and the CLI in `blobs_cli.rs`; `restore` of a timer-only blob after compaction (13) in `kronik/tests/blobs.rs` and `kronik-ship/tests/blobs.rs`, against S3 in CI's `s3` step. DST's `blobs` scenario covers the crash points. Erasure (12) deletes a subject's blob files and index rows in main and in fork spaces (`blob_erasure.rs`); `erasing_a_subject_erases_its_blobs` (`kronik/tests/privacy_mode.rs`, a real daemon with privacy mode on and off) then reads the subject's blobs as erased from a guest and the API, before and after the collector's pass and once `state.db` has been rebuilt from the log, and `an_erasure_deletes_the_blobs_that_only_a_forks_records_reference` (`kronik-fork/tests/blobs.rs`) erases a subject whose blobs only a fork's records reference ([#1114](https://github.com/G-man3207/Kronik/issues/1114)). |
+| M27 Web interface | 4 | 4 implemented | Shipped in `v0.6.0` and accepted by the maintainers on a single node on 2026-11-29. The `nightly` workflow's `ui-oidc` job runs the browser acceptance with Playwright and axe-core (`scripts/e2e-ui-oidc.py`, with a synthetic OIDC provider, through `scripts/e2e-ui-oidc-sandbox.sh`) up to the cluster gate, which needs a cluster of three members; sign-in and an approval through a real provider (Dex) were checked separately. CI's `ui` step runs three narrower browser scripts (`test-ui-session-retry.cjs`, `test-ui-paging-focus.cjs`, `test-ui-proposal-view.cjs`). |
+| M28 OpenTelemetry and audit export | 2 | 2 implemented | The exported audit log is compared with the log's records in CI (M28.2). A call through three actors arrives as one connected trace at an in-process OTLP receiver in CI (`a_call_through_three_actors_reaches_an_otlp_receiver_as_one_trace`), and in Jaeger in the `nightly` workflow's `otel-jaeger` job (`scripts/jaeger.sh`, `demo/vps-otel.sh`; M28.1). On the `v0.6.5` release commit that job failed on both of its attempts ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)): in the trace that carries a caller's `traceparent`, Jaeger marked a span of zero length with a warning, which the script refuses; the trace without one passed every check. A callee's span gets zero length when `clamp` moves it wholly into one edge of its caller's call effect, as it can since `v0.4.0` ([#1156](https://github.com/G-man3207/Kronik/issues/1156)); it stays in its trace, so the criterion holds, and the job has failed on it before (2026-12-03). |
 | M29 Fleet API and enrollment | 3 | 3 partial | Enrollment, outbound control and local authority are implemented and unit-tested; their end-to-end script (`scripts/e2e-fleet.py`) runs in no workflow, and the member-only parts were removed (ADR 0162). |
 | M30 Event stream and webhooks | 2 | 2 partial | Versioned events and signed, retried webhooks exist and are unit-tested; their end-to-end script (`scripts/e2e-events.py`) runs in no workflow, and the member-only parts were removed (ADR 0162). |
 | M31 Security | 3 | 1 implemented, 1 absent, 1 unverifiable | Signed and reproducible releases are implemented; there are no fuzz targets; no external security review exists (an internal review of the isolation work on 2026-11-14 is not one). |
 | M32 Performance at scale | 3 | 3 partial | A single-node runner and a regression comparator (`scripts/check-performance.py`, unit-tested in CI) exist; no cluster benchmark. A comparison of `v0.5.0` with `v0.6.0`'s candidate, run by hand, passed (`docs/perf.md`); no workflow compares real measurements between releases. |
-| M33 Compatibility promise | 3 | 3 partial | The released-log corpus (`v0.1.0` to `v0.5.0`; the `v0.6.0` case follows the release, #1010) and its verifier run in CI; the promise is not in force before v0.9. |
+| M33 Compatibility promise | 3 | 3 partial | The released-log corpus (`v0.1.0` to `v0.6.1`; the `v0.6.5` case follows the release) and its verifier run in CI; the promise is not in force before v0.9. |
 | M34 Documentation and drills | 3 | 1 implemented, 1 partial, 1 unverifiable | The documentation surface is checked in CI. The `nightly` workflow's `runbook-drills` job runs the backup and restore, crash recovery and credential rotation drills on one host (`scripts/runbook-drills.py`), not node loss, and there is no upgrade drill; a context-free agent walk has no reproducible artifact. |
 
 ### v1.0 definition of done (7 criteria)
@@ -164,46 +164,31 @@ the latest `v0.x` release and `main`, and there is no LTS policy), and the
 quickstart with migration guides (a single-node quickstart, and upgrade
 sections for `v0.5.0`, `v0.4.1` and `v0.3.0` or older in the operations
 guide; no cluster quickstart) are partial; "M0–M34 closed" and the three-node
-thirty-day soak are absent; the external security review and
+thirty-day soak (a cluster ships since `v0.6.5`; no soak has run) are absent;
+the external security review and
 production-pilot feedback are unverifiable from the repository.
 
 ## Work on branches
 
 Nothing in the brief's milestones is on a branch in this release. The isolation
 proofs of M20 and M21 ran on the release commit in the manual `isolation`
-workflow ([run 46387461421](https://github.com/G-man3207/Kronik/actions/runs/46387461421)), whose result is the evidence the M20 and M21 rows cite.
+workflow ([run 47406530688](https://github.com/G-man3207/Kronik/actions/runs/47406530688)), as they did on `v0.6.0`'s in the run that the M20 and
+M21 rows cite.
 
 ## Strongest known gaps and deviations
 
-1. **The cluster track (M16–M19) is not implemented.** There is no
-   `kronik-cluster` crate and no cluster/node CLI. ADR 0162 removed the
-   member-only code until a member runtime exists, and
-   `GET /v1/cluster/status` answers `{"member": false}`; the optional `shard`
-   field of the log's records is the only groundwork. This absence covers 16
-   criteria and blocks the cluster parts of M32 and the v1.0 definition of
-   done.
-2. **An erased blob is not read back after a rebuild (M26.12, partial).**
-   Erasing a subject deletes its blob files and index rows in main and in
-   fork spaces, and the test
-   `an_erased_subjects_blobs_stop_counting_against_the_holders_quota`
-   (`blob_erasure.rs`) deletes `state.db`, its WAL and SHM files and
-   `snapshots/`, restarts with that state rebuilt from the log, and asserts
-   that the rebuilt index still marks the blob erased and uncharged. No test
-   in `v0.6.1` reads that erased blob from a guest or the API after the
-   rebuild, nor erases a subject whose blobs are rooted only by a fork. `main`
-   has both ([#1114](https://github.com/G-man3207/Kronik/issues/1114)):
-   `erasing_a_subject_erases_its_blobs` (`crates/kronik/tests/privacy_mode.rs`,
-   a real daemon, modes `on` and `off`) and
-   `an_erasure_deletes_the_blobs_that_only_a_forks_records_reference`
-   (`crates/kronik-fork/tests/blobs.rs`, mode `on`), with the two defects they
-   found fixed: the API answered `BLOB_NOT_FOUND` for an erased blob that only
-   records name, and a fork's replay of a turn in which an erased subject
-   stores a blob failed with `INTERNAL`. The row stays partial: a blob that a
-   fork wrote with the mode `off` for a subject without a key keeps its file
-   until the fork is deleted. M25's criteria at
-   the brief's sizes (300 MB, 40 MB, 1 GB) ran only on the test machine; CI
-   runs them scaled.
-3. **The isolation proofs ran only on hosted virtual machines.** Every M20
+1. **The cluster is new, not accepted, and proven partly by hand
+   (M16–M19).** M16 ships in `v0.6.5`; the maintainers have not accepted it,
+   and ADRs 0177–0181 are proposed. Its criterion 7's half on real VMs and
+   its criterion 8 ran by hand only, and the `nightly` workflow's `cluster`
+   job runs its members in containers on one runner, which share one kernel,
+   clock and disk. With more than one shard, `rollback --by-replay` is
+   refused ([#1071](https://github.com/G-man3207/Kronik/issues/1071)) and forks replay shard 0's history only
+   ([#1076](https://github.com/G-man3207/Kronik/issues/1076)). Placement by load and zone, `node drain`, distributed
+   replay and rolling upgrades (M17–M19) are not implemented: 7 absent
+   criteria and M17.1 partial. The cluster parts of M32 and the v1.0
+   definition of done stay open.
+2. **The isolation proofs ran only on hosted virtual machines.** Every M20
    criterion that needs KVM and M21's demos without root were proven in the
    manual `isolation` workflow on GitHub-hosted Ubuntu 24.04 runners, which
    are virtual machines with nested KVM: [run 46320425923](https://github.com/G-man3207/Kronik/actions/runs/46320425923) on the release commit,
@@ -217,25 +202,25 @@ workflow ([run 46387461421](https://github.com/G-man3207/Kronik/actions/runs/463
    VMM runs as the daemon's own user under Kronik's own jail (not
    Firecracker's jailer), and every sandbox fork of a microVM actor resumes
    the same snapshot, so in-memory state repeats across forks.
-4. **SQL erasure leaves old rows (M8.4, partial).** ADR 0005 §6 (option B)
+3. **SQL erasure leaves old rows (M8.4, partial).** ADR 0005 §6 (option B)
    refuses a subject turn's write to a table without `_subject`
    (`subjects/table-without-subject`), so new rows of a subject are erased.
    Rows written before that decision, or with a NULL `_subject`, belong to
    nobody and survive erasure. Since `v0.6.0`, an erasure that would delete a
    row that another subject's row references is refused with
    `ERASURE_BLOCKED` (ADR 0159).
-5. **`--no-pii` forks pass numbers through (M8.7, partial).** Text and blob
+4. **`--no-pii` forks pass numbers through (M8.7, partial).** Text and blob
    SQL cells are pseudonymized; integer and real cells reach the fork's guest
    unchanged. The [privacy guide](https://github.com/G-man3207/Kronik/wiki/Privacy) says to store numeric
    personal data as `TEXT`.
-6. **The restore demo is a one-host simulation (M6.5, deviated).**
+5. **The restore demo is a one-host simulation (M6.5, deviated).**
    `demo/vps-restore.sh` runs two data directories and one bucket on one VPS
    and says so; the brief's destroyed-VPS scenario is not demonstrated.
-7. **`Deployment.effective_lsn` is never populated (M9.3, partial).** Every
+6. **`Deployment.effective_lsn` is never populated (M9.3, partial).** Every
    writer stores 0, which the design defines as "its own LSN". The ordering
    guarantee is enforced by a switch gate, but a client or auditor cannot
    read the actual switch LSN from the field.
-8. **External validation is missing.** No fuzz targets exist (M31.1), no
+7. **External validation is missing.** No fuzz targets exist (M31.1), no
    independent security review exists (M31.2), and no production pilot or
    three-node thirty-day soak exists (v1.0 DoD). KMS providers, secret
    backends and the PKCS#11 helper are exercised against pinned emulators and
@@ -243,7 +228,7 @@ workflow ([run 46387461421](https://github.com/G-man3207/Kronik/actions/runs/463
    [#1035](https://github.com/G-man3207/Kronik/pull/1035)), not against production cloud IAM or a
    physical HSM; ACME is tested against Pebble, not a public certificate
    authority.
-9. **Criteria open by their own record.** M10's criterion 4 needs a real
+8. **Criteria open by their own record.** M10's criterion 4 needs a real
     public GitHub Actions run, M22's criterion 3 needs a pinned Wasmtime that
     ships WASI 0.3 as stable, and M24's criterion 1 needs the run on the test
     VPS that the brief names. On the test machine its p99 missed 250 ms in
@@ -251,9 +236,10 @@ workflow ([run 46387461421](https://github.com/G-man3207/Kronik/actions/runs/463
     down at the start of every minute
     ([#1012](https://github.com/G-man3207/Kronik/issues/1012)); runs on a machine whose CPUs are not shared
     are [#1018](https://github.com/G-man3207/Kronik/issues/1018).
-10. **Performance targets.** The brief's 1 000 turns/s target is met across
-    actors, not per actor (ADR 0111); the M32 cluster targets have no cluster
-    to measure; no workflow compares real measurements between releases. Two
+9. **Performance targets.** The brief's 1 000 turns/s target is met across
+    actors, not per actor (ADR 0111); no benchmark has measured the M32
+    cluster targets on a cluster; no workflow compares real measurements
+    between releases. Two
     comparisons were run by hand: `v0.1.0` → `v0.3.0` failed the 10 % gate at
     +20.5 % gateway p99 and was not rerun until green, and `v0.5.0` against
     `v0.6.0`'s candidate passed both pairs after ADR 0165 removed a +44 %
@@ -264,16 +250,17 @@ workflow ([run 46387461421](https://github.com/G-man3207/Kronik/actions/runs/463
     47.2x to 62.1x both on the production path on 2026-11-30. The test
     machine stays as the floor at 13.2x to 14.3x both
     ([#611](https://github.com/G-man3207/Kronik/issues/611)).
-11. **Two book chapters point to the wiki (v0.1 DoD, deviated).** The
+10. **Two book chapters point to the wiki (v0.1 DoD, deviated).** The
     Quickstart and Privacy chapters (`docs/guides/quickstart.md`,
     `privacy.md`) only link to wiki pages since #615;
     [ADR 0166](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0166-user-guides-on-the-wiki.md)
     keeps them there and records the departure
     ([#1022](https://github.com/G-man3207/Kronik/issues/1022)).
 
-Resolved since the `v0.6.0` audit: M1 to M3's acceptance with the TypeScript
-examples (M4.2) runs in CI's `ts` step, and the admin UI's browser acceptance
-(M27) and a trace in Jaeger (M28.1) run in the manual `nightly` workflow.
+Resolved since the `v0.6.1` audit: an erased blob reads as erased after a
+rebuild in CI (M26.12, [#1114](https://github.com/G-man3207/Kronik/issues/1114)), and the KMS proof runs in the manual
+`nightly` workflow (M23.1). The cluster's first milestone ships (M16), with
+the gaps of item 1.
 
 ## How to reproduce
 
@@ -284,8 +271,8 @@ part.
 ```sh
 git clone https://github.com/G-man3207/Kronik.git
 cd Kronik
-git checkout v0.6.0          # the release this page describes (8097759e)
-ls crates                   # no kronik-cluster
+git checkout v0.6.5          # the release this page describes (be52b753)
+ls crates                   # kronik-cluster is M16's
 ls docs/adr                 # the decision records cited above
 grep -n -- '--include-ignored' scripts/acceptance-m3.sh  # runs the ignored identity replay
 grep -n 'set -- ' scripts/ci.sh                          # CI's default steps
@@ -315,6 +302,14 @@ their evidence as artifacts (ADR 0133); its driver refuses to run elsewhere.
 ```sh
 gh workflow run isolation.yml -f proofs=all    # in a fork of the repository
 gh run download <run-id>                        # verdict.json and summary.md per job
+```
+
+M16's scripts run against three members in containers on one machine, as
+the `nightly` workflow's `cluster` job runs them (root and Docker):
+
+```sh
+cargo build --release -p kronik
+sudo python3 scripts/cluster-docker.py --bin target/release/kronik --out /var/tmp/kronik-cluster
 ```
 
 M24's first criterion runs on a machine like the test VPS:
@@ -363,9 +358,10 @@ themselves; they are not part of a default `cargo test` run.
 - **Author of the isolation rows.** The M20 and M21 rows were first written
   by the agent that implemented most of that work; this re-read checked their
   artifacts and runs at the release, not the proofs' design.
-- **Re-read, not re-derived.** Every row was re-read at the release's tree
-  and its cited artifacts checked; a row whose evidence held was not derived
-  again from the brief's intent.
+- **Re-read, not re-derived.** Every row was re-read at a release's tree
+  (all of them at `v0.6.0`, and since then those the snapshot names) and its
+  cited artifacts checked; a row whose evidence held was not derived again
+  from the brief's intent.
 - **Hosted runner as VPS.** M3.13 counts a fresh GitHub-hosted virtual
   machine as the brief's fresh VPS.
 - **M9 `effective_lsn`.** The design defines 0 as "its own LSN", so the field

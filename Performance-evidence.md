@@ -215,9 +215,9 @@ VPS unless a row says so:
   processes on one host are not three machines or failure zones, so no
   result here closes those targets, and no target is adjusted without an ADR
   and actual measurements.
-- The cluster benchmark depends on the cluster track (M16–M19), which is not
-  implemented yet; the single-node runner does not synthesize a cluster
-  result.
+- No benchmark has run on a cluster: M16's cluster ships since `v0.6.5`,
+  not yet accepted, and M17–M19 are not implemented. The single-node runner
+  does not synthesize a cluster result.
 - The development-machine runs were taken under variable load; they are
   useful for ratios and ordering, not as absolute hardware performance.
 

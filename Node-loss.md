@@ -6,14 +6,14 @@ or duplicate external effects.
 
 ## Cluster prerequisite
 
-This procedure requires the real public member startup/join/router/lifecycle
-integration. At the committed single-node baseline those cluster consumers are
-not available. A private RawNode fixture, three processes on one machine, or
-a single-node restart does **not** exercise the M32 replacement target or close
-this runbook's three-node test environment criterion. Do not invent a `cluster` CLI
-command to conceal that prerequisite. Reconcile the final public member
-commands and authority/status surface with the cluster implementation
-before executing a cluster drill.
+Since `v0.6.5` a node can become a cluster member: `kronik cluster init`,
+`token`, `join`, `status` and `leave`, as the operations guide's "A cluster"
+section describes. The maintainers have not accepted the cluster yet, and
+this procedure has not been run as a drill against it. Three members in
+containers or processes on one machine, or a single-node restart, do **not**
+exercise the M32 replacement target or close this runbook's three-node test
+environment criterion. Reconcile each step with `kronik cluster status` and
+the operations guide before executing a cluster drill.
 
 ## Operational procedure
 
