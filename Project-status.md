@@ -1,10 +1,11 @@
 # Project status
 
 Kronik is pre-alpha. It is not ready for production, and interfaces may still
-change between releases. [`v0.6.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.1)
-is the latest release, a patch release of `v0.6.0`, the brief's "Visibility"
-release (M27; M28 shipped in `v0.4.0`); engine `kronik-0.6.1+wasmtime-50.0.3`.
-Its state is below. The
+change between releases. [`v0.6.5`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5)
+is the latest release, on the line of `v0.6.0`, the brief's "Visibility"
+release (M27; M28 shipped in `v0.4.0`): it adds the cluster (M16), which is
+not accepted yet, and the fixes since `v0.6.1`; engine
+`kronik-0.6.5+wasmtime-50.0.3`. Its state is below. The
 `main` branch is the unreleased `0.7.0-dev` line.
 
 ## Releases
@@ -18,14 +19,33 @@ Its state is below. The
 | [`v0.5.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.5.0) | Long-lived connections (WebSocket, SSE, `send-now`, replay and diff, the four SDKs and `chat-ts`), streaming request and response bodies, app blob storage (holds, a collector, shipping and restore, erasure and reseal, the four SDKs and `media-ts`), external secret backends, the nonroot daemon and the microVM level opt-in, and durability fixes across the log, snapshots and reseal. WIT `kronik:actor@0.1.1`; engine `kronik-0.5.0+wasmtime-50.0.1` |
 | [`v0.6.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.0) | The admin web interface (M27, on a single node: OIDC sign-in, approvals with the verified identity, a diff view that respects `pii:read`, WCAG 2.2 AA), and hardening of privacy and erasure, forks and proposals, durability and replay speed (prepared statements, #611). The fetch gate refuses explicit ports and cleartext secret headers beyond loopback (#269). WIT `kronik:actor@0.1.1`; engine `kronik-0.6.0+wasmtime-50.0.3` |
 | [`v0.6.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.1) | Patch release: `serve --init` refuses a binary that its service's sandbox would hide; reads that remove secret values keep serving while the secret inventory rebuilds; an event webhook stream no longer stops on `disclosure_conflict`; the CLI says why it refuses root an API socket; an orderly stop logs no warning; the fleet proof runs on Docker 26. Continuous replay is about 11 % faster, and M3's replay target is checked on the gate machine (ADR 0167). Engine `kronik-0.6.1+wasmtime-50.0.3` |
+| [`v0.6.5`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5) | The cluster (M16, not accepted): `kronik cluster init`, `token`, `join`, `status` and `leave`; a Raft core of Kronik's own on its log; shards with outboxes between them, a configuration barrier and a cluster-wide `--rate`; secrets, privacy mode and erasure, snapshots and retention, connections, blobs and API tokens on every shard. Fixes: an erasure that could leave a node that did not start, retention that deleted segments the bucket lacked, no repair for a missing built-in secret version (`kronik secret restore`), a replay difference from `pollable.ready`, reads of an erased subject's blobs, a PKCS#11 helper that outlived `kronik`. A start certifies the secret inventory with one read of the log. Numbered between `v0.6` and `v0.7`, whose M29 and M30 are not closed. Engine `kronik-0.6.5+wasmtime-50.0.3` |
 
-`v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
+`v0.6.5`, `v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
 `install.sh`, `SHA256SUMS`, CycloneDX SBOMs and two-build byte-equality evidence
 (`reproducibility.json`); `install.sh` verifies each archive's attestation and
 refuses unsigned ones. The historical `v0.1.0` and `v0.3.0` releases are
 unsigned, and current consumers intentionally refuse their archives. Each
 release changes the engine id, so data written by an earlier release needs a
 passing `kronik upgrade check` with the new binary before the first start.
+
+Before its tag, the `v0.6.5` release commit passed the hosted `ci` and
+`isolation` workflows ([run 47406525386](https://github.com/G-man3207/Kronik/actions/runs/47406525386), [run 47406530688](https://github.com/G-man3207/Kronik/actions/runs/47406530688)) and every job of the
+`nightly` workflow ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)) but `otel-jaeger`, which failed on both
+of its attempts: Jaeger marked a span of zero length with a warning, a fault
+in the code since `v0.4.0` ([#1156](https://github.com/G-man3207/Kronik/issues/1156)).
+The `nightly` run's new `cluster` job ran the eight `scripts/cluster-*.py`,
+each against three members with 16 shards in containers on one runner. A
+build of it passed an upgrade drill on data that the published `v0.6.1`
+wrote with privacy mode on, on a daemon in a scratch directory rather than a
+root service: to `v0.6.5`, back to `v0.6.1` and to `v0.6.5` again, each
+after that binary's own `kronik upgrade check`, with identity replays in both
+modes, a timer of `v0.6.1` that fired on `v0.6.5`, and an erasure on
+`v0.6.5` that removed one subject's values that both releases wrote and kept
+another's. The release workflow ([run 47411926259](https://github.com/G-man3207/Kronik/actions/runs/47411926259)) built the archives
+twice with equal bytes, attested them, and installed the x86_64 ones in a
+clean container and the aarch64 one on an arm64 runner before it made the
+draft.
 
 Before its tag, the `v0.6.1` release commit passed the hosted `ci`,
 `isolation` and `nightly` workflows ([run 46387456929](https://github.com/G-man3207/Kronik/actions/runs/46387456929),
@@ -63,7 +83,7 @@ not accepted as complete for that milestone.
 The milestone order and acceptance criteria are defined in the
 [build brief](https://github.com/G-man3207/Kronik/wiki/Build-Brief).
 M0–M15, M20, M21, M22 (except criterion 3), M23, M24 (except the test-VPS
-load), M25, M26, M27 (on a single node) and M28 are in the `v0.6.1` tree. The evidence is mapped
+load), M25, M26, M27 (on a single node) and M28 are in the `v0.6.5` tree, and so is M16, not accepted yet. The evidence is mapped
 criterion by criterion in the
 [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit).
 
@@ -101,7 +121,7 @@ These milestones are not accepted. Some have design notes or partial source.
 
 | Milestone | Area | State |
 | --- | --- | --- |
-| M16 | Cluster: replicated log, membership and shards | merged into `main` ([#1068](https://github.com/G-man3207/Kronik/pull/1068)), not yet released or accepted ([ADR 0168](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0168-raft-of-our-own-on-kroniks-log.md)–[0173](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0173-inputs-for-another-shard-wait-for-their-turns.md), [design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)). Raft of our own on Kronik's log; `kronik cluster init`, `token`, `join`, `status` and `leave`; shards with a node per led shard, messages between shards through outboxes, a configuration barrier and a cluster-wide `--rate`. `kronik-sim` runs the groups and the shards under crashes, torn writes, lost calls and clock jumps. On three VMs with 16 shards: a `v0.1.0` node, upgraded, became member 1 with its log's bytes unchanged; 3,000 forwards between shards with two members killed arrived exactly once; in a two-type promote under load the last turn of the old code began 432 ms before the first of the new, across 10 shards; with clocks 30 s ahead and behind, logical time never went back (3,017 turns); `--rate 2/s` sent at most 2 in any second; through a 40 s partition and 30 s of failing writes on one member, forwards arrived exactly once and all 16 logs stayed identical entry by entry; with a forward bounded by its leader's lease ([#1080](https://github.com/G-man3207/Kronik/pull/1080)), five 40 s partitions of the leader of shard 0 (`scripts/cluster-partition.py`) kept every client wait under 1.5 s, against 10 s before; with inputs for another shard waiting for their turns ([#1081](https://github.com/G-man3207/Kronik/issues/1081)), a call whose turn queued 11.5 s behind two others was answered after 11.7–12.0 s, against 23.9 s before (`scripts/cluster-slow-call.py`); `cluster leave` under load took 2 s; with snapshots and retention on every shard ([#1093](https://github.com/G-man3207/Kronik/pull/1093), [ADR 0179](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0179-a-follower-copies-its-leaders-snapshots.md)), a member away past the retention of all 16 shards caught up 17 s after its start (`scripts/cluster-retention.py`); with connections and foreign calls on every shard ([#1094](https://github.com/G-man3207/Kronik/pull/1094), [ADR 0180](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0180-connections-and-foreign-calls-in-a-cluster.md)), 64 WebSocket and SSE clients of rooms on 12–15 shards got every frame in order, each once, while a member that led other shards was killed, and after the leader of shard 0 was killed each connection closed as `restart` and its client connected again (`scripts/cluster-connections.py`). Open: privacy mode, erasure and `rollback --by-replay` with more than one shard, and `kronik propose` over more than shard 0's history ([#1070](https://github.com/G-man3207/Kronik/issues/1070), [#1071](https://github.com/G-man3207/Kronik/issues/1071), [#1076](https://github.com/G-man3207/Kronik/issues/1076); [§9](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md#9-not-covered-yet)) |
+| M16 | Cluster: replicated log, membership and shards | merged into `main` ([#1068](https://github.com/G-man3207/Kronik/pull/1068)) and released in `v0.6.5`, not yet accepted ([ADR 0168](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0168-raft-of-our-own-on-kroniks-log.md)–[0173](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0173-inputs-for-another-shard-wait-for-their-turns.md), [design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)). Raft of our own on Kronik's log; `kronik cluster init`, `token`, `join`, `status` and `leave`; shards with a node per led shard, messages between shards through outboxes, a configuration barrier and a cluster-wide `--rate`. `kronik-sim` runs the groups and the shards under crashes, torn writes, lost calls and clock jumps. On three VMs with 16 shards: a `v0.1.0` node, upgraded, became member 1 with its log's bytes unchanged; 3,000 forwards between shards with two members killed arrived exactly once; in a two-type promote under load the last turn of the old code began 432 ms before the first of the new, across 10 shards; with clocks 30 s ahead and behind, logical time never went back (3,017 turns); `--rate 2/s` sent at most 2 in any second; through a 40 s partition and 30 s of failing writes on one member, forwards arrived exactly once and all 16 logs stayed identical entry by entry; with a forward bounded by its leader's lease ([#1080](https://github.com/G-man3207/Kronik/pull/1080)), five 40 s partitions of the leader of shard 0 (`scripts/cluster-partition.py`) kept every client wait under 1.5 s, against 10 s before; with inputs for another shard waiting for their turns ([#1081](https://github.com/G-man3207/Kronik/issues/1081)), a call whose turn queued 11.5 s behind two others was answered after 11.7–12.0 s, against 23.9 s before (`scripts/cluster-slow-call.py`); `cluster leave` under load took 2 s; with snapshots and retention on every shard ([#1093](https://github.com/G-man3207/Kronik/pull/1093), [ADR 0179](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0179-a-follower-copies-its-leaders-snapshots.md)), a member away past the retention of all 16 shards caught up 17 s after its start (`scripts/cluster-retention.py`); with connections and foreign calls on every shard ([#1094](https://github.com/G-man3207/Kronik/pull/1094), [ADR 0180](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0180-connections-and-foreign-calls-in-a-cluster.md)), 64 WebSocket and SSE clients of rooms on 12–15 shards got every frame in order, each once, while a member that led other shards was killed, and after the leader of shard 0 was killed each connection closed as `restart` and its client connected again (`scripts/cluster-connections.py`). Privacy mode and erasure work with more than one shard ([#1070](https://github.com/G-man3207/Kronik/issues/1070), ADR 0181). The `nightly` workflow's `cluster` job runs the eight `scripts/cluster-*.py`, each against three members with 16 shards in containers on one runner, and passed on the `v0.6.5` release commit ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)). Open: `rollback --by-replay` with more than one shard, and `kronik propose` over more than shard 0's history ([#1071](https://github.com/G-man3207/Kronik/issues/1071), [#1076](https://github.com/G-man3207/Kronik/issues/1076); [§9](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md#9-not-covered-yet)) |
 | M17–M19 | Cluster: placement, distributed replay, rolling upgrades | design only ([ADR 0162](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0162-member-seams-wait-for-a-member-runtime.md)) |
 | M22 criterion 3 | WASI 0.3 components | open. Wasmtime 50 still marks its p3 modules experimental |
 | M29–M30 | Fleet API and event stream/webhooks | partial source in `kronik-fleet`, not accepted. Member-only event seams were removed until a Member runtime exists (ADR 0162). `v0.6.1` fixes the fleet proof `scripts/e2e-fleet.py` on Docker 26 ([#1003](https://github.com/G-man3207/Kronik/issues/1003)) and event webhooks that could stop on `disclosure_conflict` ([#1004](https://github.com/G-man3207/Kronik/issues/1004)); both by-hand proofs, `e2e-fleet.py` and `e2e-events.py`, passed with it |
@@ -122,12 +142,12 @@ strongest ones are:
   and the 503s of reads that remove secret values while the secret
   inventory rebuilds ([#990](https://github.com/G-man3207/Kronik/issues/990)) are fixed in `v0.6.1`; the
   [release notes](https://github.com/G-man3207/Kronik/releases/tag/v0.6.1) list them.
-- **An erasure logs a warning in `v0.6.0` and `v0.6.1`; fixed on `main`.**
+- **An erasure logs a warning in `v0.6.0` and `v0.6.1`; fixed in `v0.6.5`.**
   Each `kronik privacy erase` logs "native-current prepare unavailable …
   retrying the rebuild" and schedules a rebuild of the secret inventory.
   The reads that remove secret values answer 503 `SECRET_UNAVAILABLE` until
   the snapshot that follows the erasure ends, or until a rebuild that such
-  a read starts ends. On `main` the erasure logs nothing and schedules no
+  a read starts ends. From `v0.6.5` the erasure logs nothing and schedules no
   rebuild, and the node certifies the inventory again before that snapshot
   ([#1061](https://github.com/G-man3207/Kronik/issues/1061)).
 - **M3's replay target.** Decided
@@ -171,7 +191,7 @@ strongest ones are:
 - **ACME is tested against Pebble.** There is no public domain or public
   certificate authority in the acceptance path.
 - **Distribution licensing.** Current packaging, including the published
-  `v0.6.1`, `v0.6.0`, `v0.5.0` and `v0.4.1` musl archives, puts `LICENSE`, `NOTICE` and
+  `v0.6.5`, `v0.6.1`, `v0.6.0`, `v0.5.0` and `v0.4.1` musl archives, puts `LICENSE`, `NOTICE` and
   `THIRD_PARTY_LICENSES.txt` in the archive. The historical unsigned
   `v0.3.0` archives are a separate, unchanged set.
 - **CLA.** The CLA needs review before the first external contribution.
@@ -180,8 +200,10 @@ strongest ones are:
   hosts, local processes and internal review do not replace them.
 - **Cluster verification.** From `v0.4.0` a release is to be verified on a
   three-node cluster. M16 was verified on three VMs before it was merged
-  (see M16 above); no release has been yet, and the M32 cluster targets
-  are unmeasured.
+  (see M16 above), and the `v0.6.5` release commit passed the `nightly`
+  workflow's cluster scripts against three members in containers on one
+  runner, which share one kernel, clock and disk. No release has been
+  verified on three VPSs, and the M32 cluster targets are unmeasured.
 - **Single-node performance.** Committed throughput meets the brief's
   1 000 turns/s target across actors, not per actor (about 7 900 turns/s on
   the development machine and 2 770 turns/s on a 2-vCPU test VPS); the
@@ -222,8 +244,8 @@ strongest ones are:
   those jobs; the same commands run locally. The release workflow is manual.
   Before each release a maintainer runs `ci.yml` on the commit to be tagged
   (ADR 0110). The last green hosted run:
-  [run 46387456929](https://github.com/G-man3207/Kronik/actions/runs/46387456929),
-  2026-11-30, on `038949e9`, the `v0.6.1` release commit.
+  [run 47406525386](https://github.com/G-man3207/Kronik/actions/runs/47406525386),
+  2026-12-04, on `be52b753`, the `v0.6.5` release commit.
 - Performance methodology, measurements and current targets:
   [`docs/perf.md`](https://github.com/G-man3207/Kronik/blob/main/docs/perf.md) and the
   [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence) page.
