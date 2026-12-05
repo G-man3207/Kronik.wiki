@@ -55,9 +55,9 @@ with several sub-behaviors is one row.
 | v0.1 milestones M0–M8 | 81 | 78 | 2 | 0 | 1 | 0 |
 | v0.1 definition of done | 10 | 7 | 0 | 0 | 1 | 2 |
 | **v0.1 total (M0–M8 + DoD)** | **91** | **85** | **2** | **0** | **2** | **2** |
-| Later milestones M9–M34 | 98 | 69 | 18 | 9 | 0 | 2 |
+| Later milestones M9–M34 | 98 | 70 | 17 | 9 | 0 | 2 |
 | v1.0 definition of done | 7 | 0 | 3 | 2 | 0 | 2 |
-| **Grand total** | **196** | **154** | **23** | **11** | **2** | **6** |
+| **Grand total** | **196** | **155** | **22** | **11** | **2** | **6** |
 
 Headline: since `v0.6.1`, the cluster is in the tree. M16's replicated log
 and membership ships in `v0.6.5`, not yet accepted by the maintainers: six of
@@ -68,7 +68,9 @@ were by hand (criterion 7's VMs, criterion 8's `v0.1.0` node). M17.1 is
 partial: leaderships spread by shard count, not by load. M23.1 is
 implemented, since the `nightly` workflow's `kms` job ran the KMS proof on the
 release commit, and so is M26.12, since tests read an erased blob after a
-rebuild. The 9 absent later-milestone criteria are M17 (2), M18 (3), M19 (2),
+rebuild. M9.3 is implemented too, under the maintainers' ruling of 2026-12-05
+that `Deployment.effective_lsn = 0`, the record's own LSN, is the
+decision. The 9 absent later-milestone criteria are M17 (2), M18 (3), M19 (2),
 WASI 0.3 (M22, 1) and fuzzing (M31, 1). The M20 and M21 proofs need KVM, root
 and systemd; they ran on GitHub-hosted runners in the manual `isolation`
 workflow on the release commit, not in the `ci` workflow and not on bare
@@ -78,6 +80,7 @@ metal.
 
 | Criterion | `v0.6.1` | Now | Why |
 | --- | --- | --- | --- |
+| M9.3 After `effective_lsn`, no turn starts with old code for any type in the set | partial | implemented | The maintainers ruled on 2026-12-05 that `effective_lsn = 0`, the record's own LSN, is the decision ([#1101](https://github.com/G-man3207/Kronik/issues/1101)). [ADR 0013](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0013-set-switch-gate.md)'s amendment records it on `main`. No code changed: `v0.6.5` already writes 0 and reads it as the record's LSN. |
 | M16.1–M16.6 Three nodes form a cluster; a node killed under load; messages between shards once; a two-type deployment at one epoch; logical time; a rate across three nodes | absent | implemented | The cluster was merged ([#1068](https://github.com/G-man3207/Kronik/pull/1068)) and ships in `v0.6.5`. The M16 row names the tests in CI and the scripts of the `nightly` workflow's `cluster` job, which passed on the release commit ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)). |
 | M16.7 Partitions, clock jumps and broken disks in `kronik-sim` and on real VMs | absent | partial | The simulator's half runs in CI; the half on real VMs ran by hand only. |
 | M16.8 A v0.1 node becomes a member without its history rewritten | absent | partial | `cluster init` keeps the node's log as shard 0; a `v0.1.0` node became member 1 only by hand, and no test runs `cluster init` on a node with history. |
@@ -128,7 +131,7 @@ corpus's newer cases, with the same verdict.
 
 | Milestone | Criteria | Verdicts | Headline |
 | --- | ---: | --- | --- |
-| M9 System proposals | 4 | 3 implemented, 1 partial | One fork, replay and diff across actor kinds are implemented; `Deployment.effective_lsn` is still always written as 0 (M9.3; the `v0.4.0` page called it M9.2). |
+| M9 System proposals | 4 | 4 implemented | One fork, replay and diff across actor kinds are implemented. Every `Deployment` is written with `effective_lsn` 0, which means the record's own LSN; the maintainers ruled on 2026-12-05 that this is the decision ([#1101](https://github.com/G-man3207/Kronik/issues/1101); [ADR 0013](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0013-set-switch-gate.md)'s amendment, on `main`). The switch gate keeps every turn after that LSN from starting with old code (M9.3, `no_turn_starts_with_old_code_after_a_set_switch`), and the promote and rollback answers carry the LSN as `deployment.lsn`. |
 | M10 Remote control from CI | 5 | 4 implemented, 1 partial | Remote CLI, diff summary and fork safety are implemented. A 30-minute replay held with `proposal wait` attached runs in the `nightly` workflow's `m10-hold` job (`scripts/acceptance-m10-hold.sh`, M10.2). The real public GitHub Actions run is open (M10.4): `.github/workflows/kronik.yml` and `scripts/e2e-github-flow.py` exist, but no public run is recorded. |
 | M11 Guard and preview forks | 4 | 4 implemented | Watch/guard and preview forks are present and tested. |
 | M12 Effect simulators | 5 | 5 implemented | Simulators, labels, determinism, sealed-value exclusion and policy control are present. |
@@ -216,11 +219,7 @@ M21 rows cite.
 5. **The restore demo is a one-host simulation (M6.5, deviated).**
    `demo/vps-restore.sh` runs two data directories and one bucket on one VPS
    and says so; the brief's destroyed-VPS scenario is not demonstrated.
-6. **`Deployment.effective_lsn` is never populated (M9.3, partial).** Every
-   writer stores 0, which the design defines as "its own LSN". The ordering
-   guarantee is enforced by a switch gate, but a client or auditor cannot
-   read the actual switch LSN from the field.
-7. **External validation is missing.** No fuzz targets exist (M31.1), no
+6. **External validation is missing.** No fuzz targets exist (M31.1), no
    independent security review exists (M31.2), and no production pilot or
    three-node thirty-day soak exists (v1.0 DoD). KMS providers, secret
    backends and the PKCS#11 helper are exercised against pinned emulators and
@@ -228,7 +227,7 @@ M21 rows cite.
    [#1035](https://github.com/G-man3207/Kronik/pull/1035)), not against production cloud IAM or a
    physical HSM; ACME is tested against Pebble, not a public certificate
    authority.
-8. **Criteria open by their own record.** M10's criterion 4 needs a real
+7. **Criteria open by their own record.** M10's criterion 4 needs a real
     public GitHub Actions run, M22's criterion 3 needs a pinned Wasmtime that
     ships WASI 0.3 as stable, and M24's criterion 1 needs the run on the test
     VPS that the brief names. On the test machine its p99 missed 250 ms in
@@ -236,7 +235,7 @@ M21 rows cite.
     down at the start of every minute
     ([#1012](https://github.com/G-man3207/Kronik/issues/1012)); runs on a machine whose CPUs are not shared
     are [#1018](https://github.com/G-man3207/Kronik/issues/1018).
-9. **Performance targets.** The brief's 1 000 turns/s target is met across
+8. **Performance targets.** The brief's 1 000 turns/s target is met across
     actors, not per actor (ADR 0111); no benchmark has measured the M32
     cluster targets on a cluster; no workflow compares real measurements
     between releases. Two
@@ -250,7 +249,7 @@ M21 rows cite.
     47.2x to 62.1x both on the production path on 2026-11-30. The test
     machine stays as the floor at 13.2x to 14.3x both
     ([#611](https://github.com/G-man3207/Kronik/issues/611)).
-10. **Two book chapters point to the wiki (v0.1 DoD, deviated).** The
+9. **Two book chapters point to the wiki (v0.1 DoD, deviated).** The
     Quickstart and Privacy chapters (`docs/guides/quickstart.md`,
     `privacy.md`) only link to wiki pages since #615;
     [ADR 0166](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0166-user-guides-on-the-wiki.md)
@@ -258,8 +257,10 @@ M21 rows cite.
     ([#1022](https://github.com/G-man3207/Kronik/issues/1022)).
 
 Resolved since the `v0.6.1` audit: an erased blob reads as erased after a
-rebuild in CI (M26.12, [#1114](https://github.com/G-man3207/Kronik/issues/1114)), and the KMS proof runs in the manual
-`nightly` workflow (M23.1). The cluster's first milestone ships (M16), with
+rebuild in CI (M26.12, [#1114](https://github.com/G-man3207/Kronik/issues/1114)), the KMS proof runs in the manual
+`nightly` workflow (M23.1), and the maintainers ruled on 2026-12-05 that
+`Deployment.effective_lsn = 0`, the record's own LSN, is the decision (M9.3,
+[#1101](https://github.com/G-man3207/Kronik/issues/1101)). The cluster's first milestone ships (M16), with
 the gaps of item 1.
 
 ## How to reproduce
@@ -364,10 +365,12 @@ themselves; they are not part of a default `cargo test` run.
   from the brief's intent.
 - **Hosted runner as VPS.** M3.13 counts a fresh GitHub-hosted virtual
   machine as the brief's fresh VPS.
-- **M9 `effective_lsn`.** The design defines 0 as "its own LSN", so the field
-  can be read either as a documented representation convention or as a field
-  that is never populated. This audit records both readings and does not
-  decide between them.
+- **M9 `effective_lsn`.** The design defines 0 as "its own LSN". Until
+  2026-12-05 the field could be read either as a documented representation
+  convention or as a field that is never populated, and this audit did not
+  decide between them. The maintainers ruled for the first reading
+  ([#1101](https://github.com/G-man3207/Kronik/issues/1101), ADR 0013's amendment), and this audit
+  counts M9.3 under it.
 - **M6 "same history".** The project reads the criterion as the state hash
   plus the source log through its applied LSN, with exactly one `restore`
   audit event after it, because a restored node appends that event. The
