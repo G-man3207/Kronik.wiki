@@ -34,9 +34,20 @@ the operations guide before executing a cluster drill.
    leaders cannot publish state/effects, revoked/stale forwarded authority
    cannot enqueue work, and effect receipts/outbox ownership remain correct.
    A read-only status response alone does not prove these transitions.
-5. Rejoin the lost member with the implementation's real persisted identity
-   and join/recovery process. Do not manufacture a new identity over its old
-   log or bypass fencing. Catch it up and compare committed history/state.
+5. Rejoin the lost member with its real identity. Do not manufacture a new
+   identity over its old log or bypass fencing. If its data directory is
+   gone, join again from an empty directory with a current token and the
+   same `--advertise` and `--listen` (`kronik cluster join`); it gets the
+   same member id back, and the leader sends the log without a change of
+   leader. If an older copy of its disk is what remains, stop it, put that
+   copy back and start it; the leader checks a member that has been quiet
+   and sends the entries the copy lacks. Catch it up and compare committed
+   history and state (`kronik cluster status`: `metadata_lag` is the
+   committed entries the member has not acknowledged, and
+   `under_replicated` is true until it has). A member that is gone for
+   good cannot be taken out yet: `kronik cluster leave` has to be asked of
+   that member's own running daemon, and nothing removes another member,
+   so it stays a voter.
 6. Clean only the owned fixtures and preserve the exact binary/source hashes,
    topology, failure timing, acknowledgements, replacement proof and integrity
    results. Report any invariant violation without narrowing the workload.
