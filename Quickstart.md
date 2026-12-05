@@ -39,11 +39,13 @@ concern only foreign actors: the Wasm actors on this page run without them.
 ## 2. Start
 
 `kronik serve --init` writes `/etc`, creates the `kronik` system group and a
-systemd unit (the daemon runs as root, as in earlier versions) and, with
-`--domain`, asks Let's Encrypt for a certificate on port 443. Do not run it on a
-host you do not own. `kronik serve --init --rootless` installs the nonroot
-service of M21 instead, with its own `kronik` user and units (opt-in; its
-installed proofs passed on Ubuntu 24.04). It needs systemd 255 or newer, and on
+systemd unit and, with `--domain`, asks Let's Encrypt for a certificate on port
+443. Do not run it on a host you do not own. In v0.6.5 the unit runs the daemon
+as root, as in earlier versions, and `kronik serve --init --rootless` installs
+the nonroot service of M21 instead, with its own `kronik` user and units
+(opt-in; its installed proofs passed on Ubuntu 24.04). From 0.7.0, already on
+`main`, the nonroot service is the default, and `kronik serve --init --root`
+installs the root one. The nonroot service needs systemd 255 or newer, and on
 a host without it the command stops and names `--init --root`. See the plan first, and the
 [operations guide](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md) for the real setup:
 

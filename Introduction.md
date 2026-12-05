@@ -71,11 +71,13 @@ What the code does today, on one node:
   Firecracker VM of their own on a host with KVM; its proofs passed on
   GitHub-hosted Ubuntu 24.04 runners, virtual machines with nested KVM on
   AMD and Intel hosts, and have not run on bare metal or aarch64. gVisor
-  stays the default. `kronik serve --init` installs the root service as
-  before, and `--init --rootless` the nonroot service (M21, opt-in), whose
-  installed proofs passed on the same kind of runner with AppArmor's
-  restriction on user namespaces active and with it lifted; it has not run
-  on other distributions, and the root service stays the default.
+  stays the default. `kronik serve --init` installs the nonroot service
+  (M21), the default from 0.7.0, and `--init --root` the root service of
+  earlier versions. The nonroot service's installed proofs passed on the same
+  kind of runner with AppArmor's restriction on user namespaces active and
+  with it lifted; it has not run on other distributions. In `v0.6.5` the root
+  service is still the default, and the nonroot one the opt-in
+  `--init --rootless`.
 - **Privacy (M8).** Values with a subject can be sealed. `erase` deletes a
   subject's keys and SQL rows that have a `_subject` value. A turn with a
   subject cannot write a table without a `_subject` column. Old rows in
