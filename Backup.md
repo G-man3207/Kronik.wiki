@@ -8,8 +8,8 @@ keys, with a recorded recovery point. A snapshot alone is not a backup.
 snapshots for every shard to their own disks, but `[ship]` uploads only shard
 0's log and snapshots. `kronik restore` cannot recover the other shards' actors
 from the bucket. `ship` in `GET /v1/health` and `kronik_ship_behind_seconds`
-measure shard 0's shipping only. On `main`, a member warns at startup if
-shipping is enabled with more than one shard; `v0.6.5` does not warn.
+measure shard 0's shipping only. Release `v0.6.5` does not warn at startup
+when shipping is enabled with more than one shard.
 
 ## Preconditions
 
