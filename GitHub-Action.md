@@ -44,20 +44,14 @@ It puts `kronik` on `PATH` for later steps and prints `kronik --version`.
 Without `base-url` it uses the `kronik` already on `PATH`. The Action needs
 a Linux runner with `python3` 3.9 or newer.
 
-**Match the Action revision to an actually available signed distribution.**
-Current consumers refuse unsigned historical `v0.3.0` archives. Its original and
-supplementary assets, installer, historical Action and the reference workflow's
-pin remain unchanged; their binaries still contain Wasmtime **50.0.0**, not the
-source's 50.0.1 patch. No signed public Kronik event has been performed for this
-source cutover, and no historical artifact is re-signed or relabeled.
-
-The reference/M10 and copied example pins are temporary historical checkpoints,
-not the signed-consumer cutover. After an actual signed Kronik version exists,
-migrate every download caller to the exact reviewed signing-implementation SHA
-and supply that exact version; never substitute a mutable/local PR Action or an
-unsigned fallback. Previous local M10 evidence covers only its old pin and binary.
-Without `base-url`, an already trusted checkout-built `kronik` on `PATH` still
-works; this is not permission to download an unsigned release.
+**Match the Action pin, download URL and version.** The reference workflow
+pins the Action to the full commit SHA tagged `v0.6.5`, a [published signed
+release](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5). It passes
+`env.KRONIK_VERSION` (`0.6.5`) as `version` and the repository variable
+`KRONIK_BASE_URL` as `base-url`. Set the variable to
+`https://github.com/G-man3207/Kronik/releases/download/v0.6.5` or a mirror
+of the archive and its Sigstore bundle. An unsigned historical release such
+as `v0.3.0` is not a substitute.
 
 `base-url` remains `https://` or `file://`, or `http://` to a loopback IP.
 Version selects the exact authenticated tag, not a new trust root. Fresh
@@ -252,9 +246,10 @@ The reference workflow,
 proposes on every pull request to main
 from the repository itself, and verifies and promotes on every push to main.
 Copy it to `.github/workflows/kronik.yml` in the repository of your actors,
-replace the `kronik build` placeholders with your build, replace the Kronik
-action's commit SHA with the commit of the release `KRONIK_BASE_URL` points
-to, and set the variable, secrets and environment its header names.
+replace the `kronik build` placeholders with your build, and set the variable,
+secrets and environment its header names. To change releases, update
+`KRONIK_BASE_URL`, the workflow's `KRONIK_VERSION` and every Kronik action
+pin together, using the full commit SHA of the signed release tag.
 `examples/github-flow` in the Kronik repository is a whole
 repository's content with this workflow and a Rust actor, and the steps to
 run the flow on GitHub end to end.
