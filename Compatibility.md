@@ -208,6 +208,12 @@ its API, CLI-JSON and diff snapshots are the tag's, with what v0.6.5 added
 to them. The case is pinned to the ELF digest in the tagged
 `reproducibility.json` ([#1157](https://github.com/G-man3207/Kronik/issues/1157)).
 
+The release corpus contains only single-node data directories; it does not test
+restarting a cluster member from a released data directory. Separately,
+`crates/kronik-cluster/tests/fixtures/v0.6.5/` holds hex fixtures produced by
+v0.6.5 for the per-group Raft state (`shard-<s>.state`), the `members` book
+and one frame for each of the nine Raft message kinds (#1192).
+
 Run the existing public-binary consumer from a clean candidate checkout:
 
 ```sh
