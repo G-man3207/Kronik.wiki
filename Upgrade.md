@@ -4,7 +4,25 @@ Goal: change the executing binary only after the new engine has replayed the
 actual retained history without a behavior change. A patch version is not an
 engine-compatibility exemption.
 
+## Cluster members
+
+There is no supported engine change for a cluster with more than one shard.
+Keep every member on the same engine; do not use the single-node procedure
+below as a rolling upgrade. `kronik upgrade check` replays only that member's
+copy of shard 0. Checking every member repeats the check of the same shard.
+
+The report, `<data-dir>/upgrade/<engine>.json`, belongs to the member where
+the candidate ran the check; it is not replicated. When that member starts
+as shard 0's leader and the recorded engine differs, it needs a matching,
+passing local report or that start fails with `ENGINE_VERSION_MISMATCH`.
+Do not copy a report between members. Shards above 0 do not consult it and
+can run while the member follows shard 0. A pass is not a verdict on those
+shards. With `--shards 1`, there is no other shard, but the report is still
+local and rolling upgrades are not supported.
+
 ## Procedure
+
+For a single node:
 
 1. Record old and candidate `kronik --version` output and binary SHA-256.
    Obtain the candidate through the release verification process; do not
