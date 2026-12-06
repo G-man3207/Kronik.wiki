@@ -8,6 +8,13 @@ not accepted yet, and the fixes since `v0.6.1`; engine
 `kronik-0.6.5+wasmtime-50.0.3`. Its state is below. The
 `main` branch is the unreleased `0.7.0-dev` line.
 
+**Wasmtime security patch (2026-12-06).** `v0.6.5` still ships Wasmtime
+50.0.3. [#1169](https://github.com/G-man3207/Kronik/issues/1169) updates the
+unreleased engine to 50.0.4; it does not replace the published archives or
+issue a new tag. A signed patch release is deferred until a release commit
+passes hosted CI and the upgrade drill from `v0.6.5`. The development
+binary's check of the released data is not a substitute for those gates.
+
 ## Releases
 
 | Release | Contents |
