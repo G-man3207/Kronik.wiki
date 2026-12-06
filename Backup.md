@@ -3,6 +3,14 @@
 Goal: retain a recoverable, off-host copy of committed history, components and
 keys, with a recorded recovery point. A snapshot alone is not a backup.
 
+**Cluster:** If the bucket must cover every actor, choose `--shards 1` at
+`kronik cluster init`. With several shards (the default is 256), members copy
+snapshots for every shard to their own disks, but `[ship]` uploads only shard
+0's log and snapshots. `kronik restore` cannot recover the other shards' actors
+from the bucket. `ship` in `GET /v1/health` and `kronik_ship_behind_seconds`
+measure shard 0's shipping only. On `main`, a member warns at startup if
+shipping is enabled with more than one shard; `v0.6.5` does not warn.
+
 ## Preconditions
 
 - Use the configuration and exact binary of the installation being backed up.

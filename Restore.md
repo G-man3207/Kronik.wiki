@@ -3,6 +3,13 @@
 Goal: recover a separately backed-up installation without overwriting live
 state, substituting keys, or claiming the unshipped tail was recovered.
 
+**Cluster:** From a cluster with several shards, `kronik restore` recovers
+only shard 0's actors. Members copy snapshots for every shard to their own
+disks, but `[ship]` never uploads the other shards' logs or snapshots. `ship`
+in `GET /v1/health` and `kronik_ship_behind_seconds` report on shard 0 only:
+zero lag does not mean the other actors are in the bucket. Only with
+`--shards 1` does the shipped recovery point cover the whole cluster.
+
 ## Preconditions
 
 Use a fresh owned recovery directory and the correct recorded engine or an
