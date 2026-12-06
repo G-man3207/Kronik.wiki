@@ -247,8 +247,10 @@ strongest ones are:
   (`workflow_dispatch`). A push or pull request does not. The nightly workflow
   adds what is too slow for an ordinary CI run: a crash test of 1,000 `kill -9`
   cycles, deterministic simulation with 10,000 seeds over every workload and a
-  million-step run, and the release build. One manual run starts every one of
-  those jobs; the same commands run locally. The release workflow is manual.
+  million-step run, and the release build. Its `dst-seeds` job runs M23's
+  `allocator` and `secret-outage` scenarios twice per seed; `scripts/ci.sh dst`
+  does the same with 200 seeds each. One manual run starts every nightly job;
+  the same commands run locally. The release workflow is manual.
   Before each release a maintainer runs `ci.yml` on the commit to be tagged
   (ADR 0110). The last green hosted run:
   [run 47406525386](https://github.com/G-man3207/Kronik/actions/runs/47406525386),
