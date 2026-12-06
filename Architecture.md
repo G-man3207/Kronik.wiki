@@ -36,8 +36,8 @@ M3 adds the fork engine with replay and the behavior diff, and policy and
 approvals. M5 adds the MCP server, which serves the JSON API's operations as
 tools. M6 adds shipping and restore, M7 foreign actors in gVisor, M20 the
 opt-in microVM level, M24 long-lived connections, and M25 and M26 the blob
-store. M28 adds the OpenTelemetry and audit export. M16, on `main` and in no
-release yet, adds the cluster runtime.
+store. M28 adds the OpenTelemetry and audit export. M16 adds the cluster runtime, first
+shipped in `v0.6.5` but not yet accepted.
 
 ## A turn, step by step
 
@@ -96,15 +96,14 @@ release yet, adds the cluster runtime.
 | `kronik-blob` | Content-addressed blob files for large bodies and app blobs, outside the log | M25, M26 |
 | `kronik-metrics` | Process metrics for `/metrics` and for the OTLP metrics export | M6, M28 |
 | `kronik-otel` | Traces and the audit export, built from committed log records | M28 |
-| `kronik-cluster` | The Raft core, the replicated log, the members and their transport. On `main`, and in no release yet | M16 |
+| `kronik-cluster` | The Raft core, the replicated log, the members and their transport | M16 |
 | `kronik-ui` | The admin web interface's assets, served by the admin listener under `/ui/`. Shipped in `v0.6.0`, for a single node | M27 |
 | `kronik-fleet` | Partial fleet enrollment, transport, operational events and webhooks. Not an accepted milestone | M29, M30 |
 | `kronik-keyhelper` | Optional GNU process that talks to a PKCS#11 module. It is not linked into the musl daemon | M23 |
 | `kronik-guest-init` | Static PID 1 for a microVM guest | M20 |
 | `kronik-testhost` | Harness for the crate tests. Not part of the daemon | — |
 
-M16 is built on `main` and in no release yet: its decisions are ADRs 0168 to
-0173, its [design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)
+The cluster decisions are ADRs 0168 to 0181. The [design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)
 lists what it does not cover yet (its §9), and the
 [project status](Project-status) page has what was verified on three VMs.
 Placement, distributed replay and rolling upgrades (M17–M19) are a design
@@ -129,6 +128,7 @@ code; the real `Env` implementations opt out per module.
 <data>/branches/main/log/<start lsn, 20 digits>.seg    the log
 <data>/branches/main/state.db                          materialized state
 <data>/branches/main/sql/<2 hex>/<actor>-<8 hex>.db    SQL state, one file per actor
+<data>/cluster/                                        member settings and credentials, membership book and per-shard Raft state (M16)
 <data>/keys/master.key                                 the master key (M2)
 <data>/keys/secrets.db                                 the secret store (M2)
 <data>/keys/keystore.db                                per-subject privacy keys (M8)
@@ -172,6 +172,10 @@ across all record kinds and segments. A segment is closed at 64 MiB or after
 | `AuditEvent` | secrets, tokens, forks, proposals, reseal and snapshot by request: the mutations without a record of their own, after they succeeded; changes no state (M28) |
 | `SecretVersion` | a version of a secret, recorded so a later replay can fetch that version (M23) |
 | `SecretLink` | a secret name linked to an external backend (M23) |
+| `ClusterTerm` (50) | a newly elected leader, as the first entry of its term |
+| `ClusterConfig` (51) | a membership change in a Raft group: its voters and learners |
+| `ClusterMeta` (52) | shard 0, for cluster metadata such as the shard count or a configuration barrier |
+| `OutboxDelivered` (53) | the sending shard, after another shard has taken its messages |
 
 Long-lived connections (M24) are rows in `state.db`. The frames a turn sends
 or receives are part of that turn's record, not a record kind of their own.

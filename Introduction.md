@@ -128,16 +128,18 @@ ordinary client of the same API
 ([operations guide](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md)).
 It shows a standalone node where its cluster view would be.
 
-`main` also holds the cluster of M16, which no release has yet. A Raft group
+The cluster first shipped in `v0.6.5`; M16 is not yet accepted. A Raft group
 of our own, on Kronik's log, replicates a node's log to the other members,
 which fail over to a leader among them (`kronik cluster init`, `token`,
 `join`, `status` and `leave`). With `kronik cluster init --shards N` the
 actors spread over shards, a node per led shard, and a message to another
 shard goes through the sender's outbox and arrives once. It was verified on
-three VMs with 16 shards before it was merged. With more than one shard,
-secrets, privacy mode, erasure and state rebases are refused with
-`NOT_IMPLEMENTED`, and placement, distributed replay and rolling upgrades
-(M17–M19) are not built
+three VMs with 16 shards before it was merged. Secrets, privacy mode and
+erasure work on every shard. With more than one shard, only state rebases
+(`kronik rollback --by-replay`) are refused with `NOT_IMPLEMENTED`
+([#1071](https://github.com/G-man3207/Kronik/issues/1071)). A proposal
+replays only shard 0's history ([#1076](https://github.com/G-man3207/Kronik/issues/1076)).
+Placement, distributed replay and rolling upgrades (M17–M19) are not built
 ([design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)).
 
 ## Who it is for
@@ -193,10 +195,9 @@ on M3 and can be built in parallel, and release v0.1.0 needs all nine.
 After v0.1, the road to v1.0 (milestones M9 to M34) is a cluster, richer
 replay, CI integration, visibility, control from outside and a compatibility
 promise that holds until v2. Several of those milestones have already
-shipped in v0.3.0 through v0.6.0. The build brief describes the whole road,
-and the [project status](Project-status) page says which parts are in the
-tree and which are not. The cluster (M16) is on `main` and in no release
-yet; M17 to M19 are not built.
+shipped. The build brief describes the whole road. The
+[project status](Project-status) page lists the releases and the acceptance
+criteria that are still open.
 
 ## Where to read next
 
