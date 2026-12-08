@@ -187,7 +187,10 @@ M21 rows cite.
    job runs its members in containers on one runner, which share one kernel,
    clock and disk. With more than one shard, `rollback --by-replay` is
    refused ([#1071](https://github.com/G-man3207/Kronik/issues/1071)) and forks replay shard 0's history only
-   ([#1076](https://github.com/G-man3207/Kronik/issues/1076)). Placement by load and zone, `node drain`, distributed
+   ([#1076](https://github.com/G-man3207/Kronik/issues/1076)). `kronik cluster init`, `join` and `leave` take no
+   `--reason` and have no `--dry-run` (I12); the maintainers decided on
+   2026-12-08 that they get both before M16 is accepted
+   ([#1196](https://github.com/G-man3207/Kronik/issues/1196)). Placement by load and zone, `node drain`, distributed
    replay and rolling upgrades (M17–M19) are not implemented: 7 absent
    criteria and M17.1 partial. The cluster parts of M32 and the v1.0
    definition of done stay open.
