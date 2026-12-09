@@ -1,6 +1,6 @@
 # Project status
 
-Kronik is pre-alpha. It is not ready for production, and interfaces may still
+Kronik is in beta. It is not ready for production, and interfaces may still
 change between releases. [`v0.6.5`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5)
 is the latest release, on the line of `v0.6.0`, the brief's "Visibility"
 release (M27; M28 shipped in `v0.4.0`): it adds the cluster (M16), which is

@@ -3,7 +3,7 @@
 Guides and project documents for the code on `main` (`0.7.0-dev`). The
 latest release is
 [v0.6.5](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5). Kronik is
-pre-alpha and not ready for production.
+in beta and not ready for production.
 
 The [repository](https://github.com/G-man3207/Kronik) keeps the documents
 that have to stay with a commit: the reference, the generated glossary and

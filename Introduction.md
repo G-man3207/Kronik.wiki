@@ -8,7 +8,7 @@ function of its history. The goal is that every change can be verified
 against real production traffic before it goes live. The determinism covers
 everything that runs as Wasm actors, including their SQL state.
 
-Kronik is pre-alpha: it has released `v0.1.0`, `v0.3.0`, `v0.4.0`, `v0.4.1`,
+Kronik is in beta: it has released `v0.1.0`, `v0.3.0`, `v0.4.0`, `v0.4.1`,
 `v0.5.0`, `v0.6.0`, `v0.6.1` and `v0.6.5`, and is not ready for production. This page describes what the
 code on `main` does (`0.7.0-dev`; the latest release is `v0.6.5`). The [project status page](https://github.com/G-man3207/Kronik/wiki/Project-status)
 shows how far the work has come, including what has not been run on a VPS. The
