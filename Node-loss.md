@@ -13,7 +13,9 @@ this procedure has not been run as a drill against it. Three members in
 containers or processes on one machine, or a single-node restart, do **not**
 exercise the M32 replacement target or close this runbook's three-node test
 environment criterion. Reconcile each step with `kronik cluster status` and
-the operations guide before executing a cluster drill.
+the operations guide before executing a cluster drill. Before testing disk
+loss, upgrade every member to a build with `kronik cluster leave --lost`
+([#1869](https://github.com/G-man3207/Kronik/issues/1869)).
 
 ## Operational procedure
 
@@ -34,20 +36,30 @@ the operations guide before executing a cluster drill.
    leaders cannot publish state/effects, revoked/stale forwarded authority
    cannot enqueue work, and effect receipts/outbox ownership remain correct.
    A read-only status response alone does not prove these transitions.
-5. Rejoin the lost member with its real identity. Do not manufacture a new
-   identity over its old log or bypass fencing. If its data directory is
-   gone, join again from an empty directory with a current token and the
-   same `--advertise` and `--listen` (`kronik cluster join`); it gets the
-   same member id back, and the leader sends the log without a change of
-   leader. If an older copy of its disk is what remains, stop it, put that
-   copy back and start it; the leader checks a member that has been quiet
-   and sends the entries the copy lacks. Catch it up and compare committed
-   history and state (`kronik cluster status`: `metadata_lag` is the
-   committed entries the member has not acknowledged, and
-   `under_replicated` is true until it has). A member that is gone for
-   good cannot be taken out yet: `kronik cluster leave` has to be asked of
-   that member's own running daemon, and nothing removes another member,
-   so it stays a voter.
+5. Restart the same id only with its **intact, current disk**. If the disk
+   was lost or rolled back, never start the old copy. The old voter could
+   vote twice or elect a leader missing an acknowledged turn. A complete
+   rollback can look like an ordinary restart.
+
+   - Fence the member and all copies of its disk, including automatic
+     restarts. Confirm a surviving majority on **every shard**. Without
+     one, stop. Do not start a stale voter to regain quorum.
+   - On shard 0's leader, confirm the lost `member_id` and wait for `live`
+     to be false. Silence does not replace fencing. Run `kronik cluster
+     leave --lost <MEMBER_ID> --reason "lost disk"`. Wait for every shard
+     to commit the removal. If interrupted, retry with the same id on the
+     current leader of shard 0.
+   - Use a current token and `kronik cluster join` with an **empty** data
+     directory. The same address is fine; check for a **new id**. Start
+     the daemon. The new id starts as a learner on each shard.
+   - Check `kronik cluster status` on **each shard's own leader**. Only
+     there does `shards[].local.backfilling` report a snapshot transfer
+     for that shard. Check that the new id is in its `local.voters`, its
+     `local.commit_index` has reached `local.configuration_index` and its
+     `under_replicated` is false. `metadata_lag` on shard 0's leader is
+     for shard 0 only. Compare committed history and state again. See
+     [Replacing a lost disk](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#replacing-a-lost-disk).
+
 6. Clean only the owned fixtures and preserve the exact binary/source hashes,
    topology, failure timing, acknowledgements, replacement proof and integrity
    results. Report any invariant violation without narrowing the workload.
