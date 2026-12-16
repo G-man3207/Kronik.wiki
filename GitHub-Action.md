@@ -69,10 +69,11 @@ Then, by `command`:
 | `promote` | `kronik proposal wait` and `kronik diff show --summary` for the proposal in the input `proposal`; then, when the outcome is `require_approval`, the GitHub approval check and `kronik approve`; then `kronik promote`. It refuses to run for a pull request event. |
 
 Every `kronik` call is bounded by the input `timeout` plus a margin (the
-smaller of `timeout` and one minute), so a stalled connection fails the step
-with `TIMEOUT` instead of holding the job until GitHub's six-hour limit. The
-default `timeout`, `45m`, is longer than a 30-minute replay; raise it, and the
-jobs' `timeout-minutes`, for longer ones.
+smaller of `timeout` and one minute), so a stalled connection ends with
+`TIMEOUT` instead of holding the job until GitHub's six-hour limit. It fails
+the step, unless it is the summary of a proposal that is already decided
+(see below). The default `timeout`, `45m`, is longer than a 30-minute
+replay; raise it, and the jobs' `timeout-minutes`, for longer ones.
 
 The check run's conclusion and the step's result follow the policy outcome:
 
@@ -83,6 +84,7 @@ The check run's conclusion and the step's result follow the policy outcome:
 | `deny` | `failure` | fails |
 | nothing to propose (`NOTHING_TO_PROPOSE`) | `neutral` | passes, with a notice |
 | the proposal failed or timed out | `failure` | fails |
+| the proposal's summary could not be read | as its outcome | as its outcome, with a notice |
 
 `require_approval` is `neutral`, not `action_required`: the approval comes
 later, from the production environment after the merge, and a required check
@@ -93,6 +95,15 @@ Nothing to propose means main already runs every component, as on a pull
 request that changes only documentation: the comment and the check run say
 that nothing changed, the outputs are `proposal-id` empty, `outcome` `none`
 and `status` `unchanged`, and the reference workflow skips `promote`.
+
+A summary that cannot be read is no verdict on the proposal. When `kronik
+diff show --summary` fails after `kronik proposal wait` returned, because
+the daemon is unreachable for a moment, the token lacks the scope the read
+needs or the diff cannot be rendered, the check run and the step follow the
+outcome as above, the outputs are unchanged and `promote` goes on. The
+comment, the check run and the job summary say that the summary of the
+proposal could not be read, with the error's code, message and hint, and
+the run gets a notice that names the proposal.
 
 ### The comment
 
