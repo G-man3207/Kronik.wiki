@@ -103,7 +103,7 @@ corpus's newer cases, with the same verdict.
 | M3 Fork, replay and behavior diff | 13 | 13 implemented | Fork, replay, diff, catch-up and rollback are implemented and tested. The manual `nightly` workflow's `acceptance-m3` job runs `scripts/acceptance-m3.sh`: the ignored 10 000-request identity replay (M3.2), and `demo/verify-change.sh` within its 600 s budget on a fresh hosted virtual machine, not a VPS (M3.13). |
 | M4 TypeScript SDK | 3 | 3 implemented | SDK, `init`/`build` and the allowlist check are present. CI's `ts` step runs M1's e2e and acceptance, M2's relay e2e and M3's `verify-change` with the TypeScript examples (M4.2). |
 | M5 Policy, API and MCP | 7 | 7 implemented | CEL policy, complete JSON API, MCP server and `--json` schemas are present. |
-| M6 Operations on a VPS | 6 | 5 implemented, 1 deviated | TLS (ACME against Pebble, also in the `nightly` workflow), snapshots/shipping, metrics and upgrade checks are implemented; the restore demo is a one-host simulation (M6.5). |
+| M6 Operations on a VPS | 6 | 5 implemented, 1 deviated | TLS (ACME against Pebble, also in the `nightly` workflow), snapshots/shipping, metrics and upgrade checks are implemented; the destroyed-VPS demonstration passed on two VPSs on 2026-12-19 and awaits acceptance (M6.5, [#2006](https://github.com/G-man3207/Kronik/issues/2006)). |
 | M7 Foreign actors in gVisor | 5 | 5 implemented | OCI handling, `runsc` operation and recorded calls are implemented; the `foreign` CI job runs them with root and `runsc`. |
 | M8 Privacy mode | 8 | 6 implemented, 2 partial | Seal/erase/reseal and subject tagging are implemented. Erasure of SQL rows follows ADR 0005 §6, option B, and rows written before that decision in tables without `_subject`, or with a NULL `_subject`, survive erasure (M8.4). `--no-pii` forks pseudonymize text and blob SQL cells, but integer and real cells reach the fork unchanged ([privacy guide](https://github.com/G-man3207/Kronik/wiki/Privacy); M8.7, partial). |
 
@@ -219,9 +219,15 @@ M21 rows cite.
    SQL cells are pseudonymized; integer and real cells reach the fork's guest
    unchanged. The [privacy guide](https://github.com/G-man3207/Kronik/wiki/Privacy) says to store numeric
    personal data as `TEXT`.
-5. **The restore demo is a one-host simulation (M6.5, deviated).**
-   `demo/vps-restore.sh` runs two data directories and one bucket on one VPS
-   and says so; the brief's destroyed-VPS scenario is not demonstrated.
+5. **The destroyed-VPS demonstration awaits acceptance (M6.5, deviated).**
+   `demo/vps-restore.sh` ran two data directories and one bucket on one
+   machine, and still does without `--hosts`. With `--hosts` it loses the
+   source on one machine and restores on another, and it passed that way on
+   two VPSs on 2026-12-19 with a release build of `b51fc83a`
+   ([#2006](https://github.com/G-man3207/Kronik/issues/2006);
+   [project status](https://github.com/G-man3207/Kronik/wiki/Project-status)).
+   The source's daemon and directory were deleted, not the VPS. The
+   criterion stays counted as deviated until a maintainer accepts the run.
 6. **External validation is missing.** No fuzz targets exist (M31.1), no
    independent security review exists (M31.2), and no production pilot or
    three-node thirty-day soak exists (v1.0 DoD). KMS providers, secret

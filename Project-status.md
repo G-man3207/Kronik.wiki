@@ -103,7 +103,7 @@ criterion by criterion in the
 | M3 | Fork, replay and behavior diff | done (`v0.1.0`) |
 | M4 | TypeScript SDK | done (`v0.1.0`) |
 | M5 | Policy, API and MCP | done (`v0.1.0`) |
-| M6 | Operations on a VPS | done except the destroyed-VPS demonstration (`v0.1.0`) |
+| M6 | Operations on a VPS | done (`v0.1.0`) except the destroyed-VPS demonstration, which passed on two VPSs on 2026-12-19 and awaits the maintainers' acceptance ([#2006](https://github.com/G-man3207/Kronik/issues/2006)) |
 | M7 | Foreign actors in gVisor | done (`v0.1.0`) |
 | M8 | Privacy mode | done (`v0.1.0`) |
 | M9 | System proposals | done (`v0.3.0`) |
@@ -169,9 +169,51 @@ strongest ones are:
   public example repository and a daemon the GitHub runners can reach.
 - **M22 criterion 3.** WASI 0.3 components cannot pass determinism and
   identity replay until a pinned Wasmtime ships the p3 previews as stable.
-- **Destroyed-VPS demonstration.** `demo/vps-restore.sh` runs two data
-  directories and one bucket on one machine and says so; it does not destroy
-  a host or restore onto a second one, so it is not a pass of that criterion.
+- **Destroyed-VPS demonstration.** Run on two VPSs, not accepted yet
+  ([#2006](https://github.com/G-man3207/Kronik/issues/2006)).
+  On `main`, `demo/vps-restore.sh --hosts SOURCE RESTORED` loses a node that
+  ships on one machine and restores it on another; without `--hosts` it is
+  still two directories of one machine, which is not a pass of the
+  criterion. On 2026-12-19 a release build of `b51fc83a` (`0.7.0-dev`,
+  engine `kronik-0.7.0-dev+wasmtime-50.0.5`) passed it twice: the source on
+  one VPS, the restored node on a second, an S3-compatible server (moto) on
+  a third machine, and the operator's machine a fourth.
+
+  | | Run 1 | Run 2, the two VPSs exchanged |
+  | --- | --- | --- |
+  | Increments of the counter | 300 | 5,000 |
+  | The source's applied LSN | 312 | 5012 |
+  | Snapshot that the restore installed | LSN 160 | LSN 2510 |
+  | Log segments in the bucket | 1 | 2 |
+  | Restored node | the source's state hash; its log hash through the source's LSN; one record after it, the `restore` audit event at 313; counter 300 | the same, with the `restore` audit event at 5013 and counter 5,000 |
+  | History | the newest 100 turns as the source answered them, byte for byte | the same |
+  | Reads that scrub | `GET /v1/turns/{id}` of the two turns whose requests carried the secret's two values: `token=[secret:drill-token]`, as on the source, and neither value | the same |
+
+  - **How the source was lost.** Once its reference results and its master
+    key were on the operator's machine, the source's daemon was killed
+    (`kill -9`) and its directory deleted, with the data, the key, the
+    configuration and the binary, and checked to be gone. Nothing of the
+    source was read after that. The VPS itself was not deleted.
+  - **The recovery point.** Before the loss the bucket held the log through
+    the source's applied LSN (the shipper's record of the active segment
+    was the segment on disk, before and after the reference was read) and a
+    snapshot that the node took by itself after the secret's second
+    version, whose manifest the bucket answered. `kronik restore` reported
+    that snapshot and that log end.
+  - **The prerequisites.** The master key came from the operator's copy; it
+    is never in the bucket. The second VPS had none of the source's files,
+    ran the same binary, and listed the bucket (`restore --dry-run`) before
+    it restored.
+  - **Controls, on one machine.** A wrong and a missing master key were
+    refused (`MASTER_KEY_MISMATCH`, `MASTER_KEY_MISSING`). From a bucket
+    without the snapshot that followed the secret's second version, the
+    restored node answered its scrubbing reads with 503
+    `SECRET_UNAVAILABLE`, and the demonstration failed, as it should.
+
+  Not covered: deleting the VPS at its provider, a cloud provider's bucket
+  and its access rules, privacy mode, blobs, and a cluster
+  ([#2000](https://github.com/G-man3207/Kronik/issues/2000)). Accepting the
+  criterion is the maintainers' decision.
 - **SQL erasure and `_subject`.** Decided
   ([ADR 0005](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0005-sql-state.md)
   §6, option B): a turn with a default subject may only write tables that
