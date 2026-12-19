@@ -6,19 +6,31 @@ engine-compatibility exemption.
 
 ## Cluster members
 
-There is no supported engine change for a cluster with more than one shard.
-Keep every member on the same engine; do not use the single-node procedure
-below as a rolling upgrade. `kronik upgrade check` replays only that member's
-copy of shard 0. Checking every member repeats the check of the same shard.
+No command rolls an engine change over a cluster: `kronik upgrade roll` (M19)
+is not built ([#2003](https://github.com/G-man3207/Kronik/issues/2003)). What
+exists is the admission of an engine by each shard
+([ADR 0203](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0203-each-shard-admits-an-engine-on-its-own-check.md)).
+The steps by hand are in the operations guide's
+[Cluster members](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#cluster-members).
 
-The report, `<data-dir>/upgrade/<engine>.json`, belongs to the member where
-the candidate ran the check; it is not replicated. When that member starts
-as shard 0's leader and the recorded engine differs, it needs a matching,
-passing local report or that start fails with `ENGINE_VERSION_MISMATCH`.
-Do not copy a report between members. Shards above 0 do not consult it and
-can run while the member follows shard 0. A pass is not a verdict on those
-shards. With `--shards 1`, there is no other shard, but the report is still
-local and rolling upgrades are not supported.
+On a member of a cluster of several shards, `kronik upgrade check` replays
+the member's copy of every shard and writes one report for each:
+`<data-dir>/upgrade/<engine>.json` for shard 0 and
+`<data-dir>/shards/<shard>/upgrade/<engine>.json` above it. It exits 0 only
+when no shard has a verified difference. A report is local to the member, is
+of one shard and one log, and allows one change of engines. Do not copy it to
+another member or another shard: the start refuses it.
+
+A shard's node starts on a history that another engine wrote only with that
+shard's passing report, and writes `EngineUpgrade` into the shard's log
+first. Without the report, a member that leads shard 0 stops with
+`ENGINE_VERSION_MISMATCH`. For a shard above 0 the member logs that code with
+the shard, gives the shard up and keeps its other shards, and it takes the
+report without a restart once the check has written it. A shard that has
+switched can be led only by members on the new engine. So change one member
+at a time, drained first with `kronik node drain`, and the member that leads
+shard 0 last. Going back needs the old binary's own check of every shard.
+With `--shards 1` the check and the start are a single node's.
 
 ## Procedure
 
