@@ -120,7 +120,7 @@ criterion by criterion in the
 | M23 B2–B6 | External secret backends, cache, outages, PKCS#11 helper | shipped in `v0.5.0`. Checked against OpenBao, moto, GCP/Azure emulators and SoftHSM2, not against real clouds. The PKCS#11 proof passed with the `v0.6.1` release artifacts on a clean Debian 13 host on 2026-11-30, and the `nightly` workflow's `pkcs11` job runs it ([#1035](https://github.com/G-man3207/Kronik/pull/1035)) |
 | M24 | Long-lived connections (WebSocket, SSE) | shipped in `v0.5.0` (WIT `kronik:actor@0.1.1`). Criteria 2–4 pass in tests. Criterion 1 (1,000 clients) was run on a machine confined to two CPUs, not on the brief's test VPS, and no workflow runs `scripts/acceptance-m24.sh load`. There the p99 missed 250 ms in 7 of 18 runs on 2026-11-29, with v0.5.0 and v0.6.0 alike: the machine itself slows down for a few seconds at the start of every minute, which a third CPU for the daemon did not absorb ([#1012](https://github.com/G-man3207/Kronik/issues/1012)). Runs on a machine whose CPUs are not shared are [#1018](https://github.com/G-man3207/Kronik/issues/1018) |
 | M25–M26 | Streaming bodies and app blob storage | shipped in `v0.5.0`. Constant-memory runs at the brief's sizes passed on two CPUs (+1.6 MiB for a 300 MB upload, +1.4 MiB for a 1 GB response), not on the test VPS. Blob shipping is tested against directory buckets and a local S3 server |
-| M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The `v0.6.1` release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. The `nightly` workflow's `ui-oidc` job runs the browser acceptance up to the cluster gate, through `scripts/e2e-ui-oidc-sandbox.sh` ([#1051](https://github.com/G-man3207/Kronik/pull/1051)), and passed on the `v0.6.1` release commit |
+| M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The `v0.6.1` release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. The `nightly` workflow's `ui-oidc` job runs the browser acceptance up to the cluster gate, through `scripts/e2e-ui-oidc-sandbox.sh` ([#1051](https://github.com/G-man3207/Kronik/pull/1051)), and passed on the `v0.6.1` release commit. What the cluster gate may require is decided ([#2008](https://github.com/G-man3207/Kronik/issues/2008), below); it has not run against three members |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
 
 ## Remaining work
@@ -247,7 +247,12 @@ strongest ones are:
 - **CLA.** The CLA needs review before the first external contribution.
 - **External validation.** An independent external security review, a
   production pilot and a three-node thirty-day soak are still pending; single
-  hosts, local processes and internal review do not replace them.
+  hosts, local processes and internal review do not replace them. The
+  pilot's app is decided on 2026-12-20
+  ([#2007](https://github.com/G-man3207/Kronik/issues/2007)): a production
+  application that the maintainer owns, on a single node, staged with a way
+  back, with a redacted outcome on this wiki. Its scope and rollback plan are
+  not recorded yet, and it has not started.
 - **Cluster verification.** From `v0.4.0` a release is to be verified on a
   three-node cluster. M16 was verified on three VMs before it was merged
   (see M16 above), and the `v0.6.5` release commit passed the `nightly`
@@ -257,6 +262,29 @@ strongest ones are:
   VPS in a container of its own ([#2009](https://github.com/G-man3207/Kronik/issues/2009)).
   No release has been verified on three VPSs, and the M32 cluster targets are
   unmeasured.
+- **M27's cluster gate.** Decided on 2026-12-20
+  ([#2008](https://github.com/G-man3207/Kronik/issues/2008)): the
+  three-member browser gate requires only what the member that answers
+  `GET /v1/cluster/status` observes itself. Boot ids and incarnations, which
+  M16 does not have, and the other members' disk, clock, engine version and
+  hosted groups may be null. The runner proves membership, leadership and
+  replication by comparing the three members' own reports. The producer, the
+  schema and the gate are not aligned with the decision yet, and the gate has
+  not run against three members.
+- **Off-host backup of a cluster.** With more than one shard, `[ship]`
+  uploads shard 0 only, and `kronik restore` brings back shard 0's actors
+  only. Decided on 2026-12-20
+  ([#2000](https://github.com/G-man3207/Kronik/issues/2000)): before v0.8,
+  every shard ships, a cluster manifest defines a complete set, and a restore
+  builds a new cluster from one LSN per shard, trimmed to a cut in which no
+  message is received without its send. An ADR comes first; none of it is
+  implemented.
+- **Commit identities.** Decided on 2026-12-20
+  ([#2079](https://github.com/G-man3207/Kronik/issues/2079)): contributors
+  and merges use their own Git identities, the history is not rewritten, and
+  `scripts/ci.sh hygiene` no longer checks authors and committers
+  (`fdc0622c`). Personal and environment-specific information still stays
+  out of repository files and commit messages.
 - **Single-node performance.** Committed throughput meets the brief's
   1 000 turns/s target across actors, not per actor (about 7 900 turns/s on
   the development machine and 2 770 turns/s on a 2-vCPU test VPS); the
