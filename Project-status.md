@@ -120,7 +120,7 @@ criterion by criterion in the
 | M23 B2–B6 | External secret backends, cache, outages, PKCS#11 helper | shipped in `v0.5.0`. Checked against OpenBao, moto, GCP/Azure emulators and SoftHSM2, not against real clouds. The PKCS#11 proof passed with the `v0.6.1` release artifacts on a clean Debian 13 host on 2026-11-30, and the `nightly` workflow's `pkcs11` job runs it ([#1035](https://github.com/G-man3207/Kronik/pull/1035)) |
 | M24 | Long-lived connections (WebSocket, SSE) | shipped in `v0.5.0` (WIT `kronik:actor@0.1.1`). Criteria 2–4 pass in tests. Criterion 1 (1,000 clients) was run on a machine confined to two CPUs, not on the brief's test VPS, and no workflow runs `scripts/acceptance-m24.sh load`. There the p99 missed 250 ms in 7 of 18 runs on 2026-11-29, with v0.5.0 and v0.6.0 alike: the machine itself slows down for a few seconds at the start of every minute, which a third CPU for the daemon did not absorb ([#1012](https://github.com/G-man3207/Kronik/issues/1012)). Runs on a machine whose CPUs are not shared are [#1018](https://github.com/G-man3207/Kronik/issues/1018) |
 | M25–M26 | Streaming bodies and app blob storage | shipped in `v0.5.0`. Constant-memory runs at the brief's sizes passed on two CPUs (+1.6 MiB for a 300 MB upload, +1.4 MiB for a 1 GB response), not on the test VPS. Blob shipping is tested against directory buckets and a local S3 server |
-| M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The `v0.6.1` release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. The `nightly` workflow's `ui-oidc` job runs the browser acceptance up to the cluster gate, through `scripts/e2e-ui-oidc-sandbox.sh` ([#1051](https://github.com/G-man3207/Kronik/pull/1051)), and passed on the `v0.6.1` release commit. What the cluster gate may require is decided ([#2008](https://github.com/G-man3207/Kronik/issues/2008), below); it has not run against three members |
+| M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The `v0.6.1` release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. The `nightly` workflow's `ui-oidc` job runs the browser acceptance up to the cluster gate, through `scripts/e2e-ui-oidc-sandbox.sh` ([#1051](https://github.com/G-man3207/Kronik/pull/1051)), and passed on the `v0.6.1` release commit. What the cluster gate may require is decided ([#2008](https://github.com/G-man3207/Kronik/issues/2008), below), and the gate passed against three members on three VPSs on 2026-12-20 (`e2e-ui-oidc.py --cluster-only`, [#2131](https://github.com/G-man3207/Kronik/pull/2131)); the maintainers have not accepted M27 on a cluster |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
 
 ## Remaining work
@@ -269,8 +269,21 @@ strongest ones are:
   M16 does not have, and the other members' disk, clock, engine version and
   hosted groups may be null. The runner proves membership, leadership and
   replication by comparing the three members' own reports. The producer, the
-  schema and the gate are not aligned with the decision yet, and the gate has
-  not run against three members.
+  schema and the gate were aligned with the decision in
+  [#2131](https://github.com/G-man3207/Kronik/pull/2131) (`30bc7151`): a
+  member's own row reports its free disk, and the schema says that another
+  member's empty `groups` is unobserved, because the published contract has
+  no null for it. With a release build of that change, one member per VPS
+  and 16 shards, `e2e-ui-oidc.py --cluster-only` passed on 2026-12-20: 213
+  checks after an OIDC sign-in, two rounds of the three members' own reports
+  that agreed on all 17 groups' leaders and terms with every voter caught up,
+  and a cluster view that showed the API member's answer with its 35 nulls
+  as `null` (boot ids, incarnations and registration indexes, the other
+  members' engine, clock, disk and age, the leader's own metadata lag, no
+  active barrier, and `under_replicated` of the 10 shards it follows), WCAG
+  2.2 AA in four variants. With one member stopped, or two reports from one
+  member, the gate failed. The full M27 run on a single node still stops at
+  the gate. Accepting M27 on a cluster is the maintainers' decision.
 - **Off-host backup of a cluster.** With more than one shard, `[ship]`
   uploads shard 0 only, and `kronik restore` brings back shard 0's actors
   only. Decided on 2026-12-20
