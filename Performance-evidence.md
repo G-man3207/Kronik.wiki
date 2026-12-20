@@ -191,9 +191,12 @@ VPS unless a row says so:
   also passed. On 2026-11-29 the p99 missed 250 ms in 7 of 18 10-minute
   runs, with `v0.5.0` and `v0.6.0` alike: that virtual machine runs slower
   for a few seconds at the start of every minute, which a third CPU for the
-  daemon did not absorb ([#1012](https://github.com/G-man3207/Kronik/issues/1012)). The brief's run is on the test
-  VPS, which has not run it; runs on a machine whose CPUs are not shared are
-  [#1018](https://github.com/G-man3207/Kronik/issues/1018).
+  daemon did not absorb ([#1012](https://github.com/G-man3207/Kronik/issues/1012)).
+  On 2026-12-20, [18 runs on three shared cloud VMs](https://github.com/G-man3207/Kronik/blob/main/docs/perf.md#m24-on-shared-cloud-cpus-2026-12-20)
+  delivered all 21,607,300 messages with p99 between 22.5 and 201.3 ms.
+  `v0.5.0` passed 9/9; `v0.6.5` passed 8/9, missing the `VmRSS` growth
+  limit once (+10.47 %). These were not dedicated CPUs or the brief's
+  test VPS.
 - **Between releases (M32, 2026-11-29).** The published `v0.5.0` binary
   against `v0.6.0`'s second candidate, alternating, on the gate machine:
   committed turns/s +2.7 % and +5.4 %, gateway p99 -2.6 % and -2.5 %, the
