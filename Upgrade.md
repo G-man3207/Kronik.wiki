@@ -6,11 +6,14 @@ engine-compatibility exemption.
 
 ## Cluster members
 
-No command rolls an engine change over a cluster: `kronik upgrade roll` (M19)
-is not built ([#2003](https://github.com/G-man3207/Kronik/issues/2003)). What
-exists is the admission of an engine by each shard
+On `main`, not in a release yet, `kronik upgrade roll --binary <PATH>`
+(M19, [ADR 0212](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0212-roll-an-engine-change-member-by-member.md))
+changes the members one at a time, the leader of shard 0 last: drain,
+`kronik upgrade check` with the new binary, switch, health check, end of the
+drain. A failed check or health check stops it, and it rolls back the members
+it switched. It rests on the admission of an engine by each shard
 ([ADR 0203](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0203-each-shard-admits-an-engine-on-its-own-check.md)).
-The steps by hand are in the operations guide's
+The roll's requirements and the steps by hand are in the operations guide's
 [Cluster members](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#cluster-members).
 
 On a member of a cluster of several shards, `kronik upgrade check` replays

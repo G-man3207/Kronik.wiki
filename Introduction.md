@@ -139,8 +139,10 @@ erasure work on every shard. With more than one shard, only state rebases
 (`kronik rollback --by-replay`) are refused with `NOT_IMPLEMENTED`
 ([#1071](https://github.com/G-man3207/Kronik/issues/1071)). A proposal
 replays only shard 0's history ([#1076](https://github.com/G-man3207/Kronik/issues/1076)).
-Placement, distributed replay and rolling upgrades (M17–M19) are not built
+Distributed replay (M18) is not built
 ([design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)).
+`kronik node drain`, placement by load (M17) and `kronik upgrade roll` (M19)
+are on `main` and not in a release yet.
 
 ## Who it is for
 
