@@ -100,6 +100,7 @@ shipped in `v0.6.5` but not yet accepted.
 | `kronik-ui` | The admin web interface's assets, served by the admin listener under `/ui/`. Shipped in `v0.6.0`, for a single node | M27 |
 | `kronik-fleet` | Partial fleet enrollment, transport, operational events and webhooks. Not an accepted milestone | M29, M30 |
 | `kronik-keyhelper` | Optional GNU process that talks to a PKCS#11 module. It is not linked into the musl daemon | M23 |
+| `kronik-keyhelper-protocol` | The `kronik.pkcs11/v1` messages, limit and checks that the daemon and `kronik-keyhelper` share | M23 |
 | `kronik-guest-init` | Static PID 1 for a microVM guest | M20 |
 | `kronik-testhost` | Harness for the crate tests. Not part of the daemon | — |
 
