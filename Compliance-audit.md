@@ -55,9 +55,9 @@ with several sub-behaviors is one row.
 | v0.1 milestones M0–M8 | 81 | 78 | 2 | 0 | 1 | 0 |
 | v0.1 definition of done | 10 | 7 | 0 | 0 | 1 | 2 |
 | **v0.1 total (M0–M8 + DoD)** | **91** | **85** | **2** | **0** | **2** | **2** |
-| Later milestones M9–M34 | 98 | 70 | 17 | 9 | 0 | 2 |
+| Later milestones M9–M34 | 98 | 71 | 16 | 9 | 0 | 2 |
 | v1.0 definition of done | 7 | 0 | 3 | 2 | 0 | 2 |
-| **Grand total** | **196** | **155** | **22** | **11** | **2** | **6** |
+| **Grand total** | **196** | **156** | **21** | **11** | **2** | **6** |
 
 Headline: since `v0.6.1`, the cluster is in the tree. M16's replicated log
 and membership ships in `v0.6.5`, not yet accepted by the maintainers: six of
@@ -81,6 +81,7 @@ metal.
 | Criterion | `v0.6.1` | Now | Why |
 | --- | --- | --- | --- |
 | M9.3 After `effective_lsn`, no turn starts with old code for any type in the set | partial | implemented | The maintainers ruled on 2026-12-05 that `effective_lsn = 0`, the record's own LSN, is the decision ([#1101](https://github.com/G-man3207/Kronik/issues/1101)). [ADR 0013](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0013-set-switch-gate.md)'s amendment records it on `main`. No code changed: `v0.6.5` already writes 0 and reads it as the record's LSN. |
+| M10.4 GitHub PR checks and human approval | partial | implemented | On 2026-12-21 the maintainers accepted the `v0.6.5` run on two heads of a private PR and approval through the production Kronik Cloud service ([#2004](https://github.com/G-man3207/Kronik/issues/2004)). The staging node retained the approval for the exact diff and verified-through LSN after restart. The revised criterion does not require public runs or promotion on `main`. |
 | M16.1–M16.6 Three nodes form a cluster; a node killed under load; messages between shards once; a two-type deployment at one epoch; logical time; a rate across three nodes | absent | implemented | The cluster was merged ([#1068](https://github.com/G-man3207/Kronik/pull/1068)) and ships in `v0.6.5`. The M16 row names the tests in CI and the scripts of the `nightly` workflow's `cluster` job, which passed on the release commit ([run 47406536555](https://github.com/G-man3207/Kronik/actions/runs/47406536555)). |
 | M16.7 Partitions, clock jumps and broken disks in `kronik-sim` and on real VMs | absent | partial | The simulator's half runs in CI. On real VMs, `scripts/cluster-partition.py` and the `clock` and `disk` checks of `scripts/cluster-m16.py` passed on three VPSs on 2026-12-20 ([#2009](https://github.com/G-man3207/Kronik/issues/2009)); the criterion stays partial until the maintainers accept the runs. |
 | M16.8 A v0.1 node becomes a member without its history rewritten | absent | partial | `cluster init` keeps the node's log as shard 0; a `v0.1.0` node became member 1 only by hand, and no test runs `cluster init` on a node with history. |
@@ -132,7 +133,7 @@ corpus's newer cases, with the same verdict.
 | Milestone | Criteria | Verdicts | Headline |
 | --- | ---: | --- | --- |
 | M9 System proposals | 4 | 4 implemented | One fork, replay and diff across actor kinds are implemented. Every `Deployment` is written with `effective_lsn` 0, which means the record's own LSN; the maintainers ruled on 2026-12-05 that this is the decision ([#1101](https://github.com/G-man3207/Kronik/issues/1101); [ADR 0013](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0013-set-switch-gate.md)'s amendment, on `main`). The switch gate keeps every turn after that LSN from starting with old code (M9.3, `no_turn_starts_with_old_code_after_a_set_switch`), and the promote and rollback answers carry the LSN as `deployment.lsn`. |
-| M10 Remote control from CI | 5 | 4 implemented, 1 partial | Remote CLI, diff summary and fork safety are implemented. A 30-minute replay held with `proposal wait` attached runs in the `nightly` workflow's `m10-hold` job (`scripts/acceptance-m10-hold.sh`, M10.2). The real public GitHub Actions run is open (M10.4): `.github/workflows/kronik.yml` and `scripts/e2e-github-flow.py` exist, but no public run is recorded. |
+| M10 Remote control from CI | 5 | 5 implemented | Remote CLI, diff summary and fork safety are implemented. A 30-minute replay held with `proposal wait` attached runs in the `nightly` workflow's `m10-hold` job (`scripts/acceptance-m10-hold.sh`, M10.2). The Action updated the same PR comment and posted both policy checks. A person approved the second synthetic proposal through Kronik Cloud; there was no merge or promotion ([M10.4](https://github.com/G-man3207/Kronik/issues/2004)). |
 | M11 Guard and preview forks | 4 | 4 implemented | Watch/guard and preview forks are present and tested. |
 | M12 Effect simulators | 5 | 5 implemented | Simulators, labels, determinism, sealed-value exclusion and policy control are present. |
 | M13 Rollback via replay | 3 | 3 implemented | Rebase-based rollback, recovery and input accounting are tested. |
@@ -236,8 +237,7 @@ M21 rows cite.
    [#1035](https://github.com/G-man3207/Kronik/pull/1035)), not against production cloud IAM or a
    physical HSM; ACME is tested against Pebble, not a public certificate
    authority.
-7. **Criteria open by their own record.** M10's criterion 4 needs a real
-    public GitHub Actions run, M22's criterion 3 needs a pinned Wasmtime that
+7. **Criteria open by their own record.** M22's criterion 3 needs a pinned Wasmtime that
     ships WASI 0.3 as stable, and M24's criterion 1 needs the run on the test
     VPS that the brief names. The [shared-cloud comparison](https://github.com/G-man3207/Kronik/issues/1018)
     met the latency limits in every run but missed the memory growth

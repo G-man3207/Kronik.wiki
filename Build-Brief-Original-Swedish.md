@@ -1320,7 +1320,7 @@ v0.2 gör att ett helt system med flera aktörstyper kan verifieras och bytas so
 * [ ] CLI mot fjärr-API med `KRONIK_URL` och `KRONIK_TOKEN`. Okrypterad HTTP vägras utom mot localhost.
 * [ ] En replay på 30 minuter överlever att CLI-klienten kopplas ner, och `proposal wait` visar framsteg.
 * [ ] `diff show --summary` innehåller inga bodies och inga tillståndsvärden. Ett test kontrollerar det mot en diff med PII.
-* [ ] Ett exempelrepo kör hela flödet i GitHub Actions: propose på PR, kommentar och check, och promote på main efter godkännande.
+* [ ] För två versioner av samma riktiga PR skapar GitHub Action ett förslag per version, uppdaterar samma kommentar och rapporterar policyutfallet i en check per version. En person godkänner det senaste förslaget via Kronik Cloud. Godkännandet finns kvar efter omstart med samma diffhash och samma LSN som diffen verifierats till och med. Kriteriet kräver varken ett publikt repo eller promote på `main` ([#2004](https://github.com/G-man3207/Kronik/issues/2004)).
 * [ ] PR:er från forkar kör inte propose som standard.
 
 **M11 Vakt efter promote och preview-forks.** Fel som syns först i produktion fångas, och granskare kan prova en ändring för hand. Berör `kronik-fork`, `kronik-gateway` och `kronik-policy`.

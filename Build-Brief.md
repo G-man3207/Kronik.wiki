@@ -1322,7 +1322,7 @@ v0.2 makes it possible to verify and switch a whole system with several actor ty
 * [ ] CLI against a remote API with `KRONIK_URL` and `KRONIK_TOKEN`. Unencrypted HTTP is refused except against localhost.
 * [ ] A 30-minute replay survives the CLI client disconnecting, and `proposal wait` shows progress.
 * [ ] `diff show --summary` contains no bodies and no state values. A test checks this against a diff with PII.
-* [ ] An example repo runs the whole flow in GitHub Actions: propose on PR, comment and check, and promote on main after approval.
+* [ ] On two revisions of a real PR, the GitHub Action proposes each change, updates one comment and reports a policy check for each revision. A person approves the latest proposal through Kronik Cloud. The approval survives restart with the same diff hash and verified-through LSN. A public repository and promotion on `main` are not required for this criterion ([#2004](https://github.com/G-man3207/Kronik/issues/2004)).
 * [ ] PRs from forks do not run propose by default.
 
 **M11 Guard after promote and preview forks.** Errors that only show up in production are caught, and reviewers can try a change by hand. Touches `kronik-fork`, `kronik-gateway` and `kronik-policy`.

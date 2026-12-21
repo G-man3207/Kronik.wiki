@@ -82,9 +82,7 @@ the start appended one engine upgrade and a second start none, and identity
 replays in both modes showed no change ([ADR 0001](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0001-wasmtime-determinism.md),
 amendment of 2026-12-04).
 
-There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`; M10's fourth
-criterion (a real public GitHub Actions run) remains open, so the release is
-not accepted as complete for that milestone.
+There is no `v0.2.0` tag. Its milestones shipped in `v0.3.0`.
 
 ## Milestones
 
@@ -107,7 +105,7 @@ criterion by criterion in the
 | M7 | Foreign actors in gVisor | done (`v0.1.0`) |
 | M8 | Privacy mode | done (`v0.1.0`) |
 | M9 | System proposals | done (`v0.3.0`) |
-| M10 | Remote control from CI | done except criterion 4 |
+| M10 | Remote control from CI | done ([criterion 4](https://github.com/G-man3207/Kronik/issues/2004) accepted 2026-12-21) |
 | M11 | Guard after promote and preview forks | done (`v0.3.0`) |
 | M12 | Effect simulators | done (`v0.3.0`) |
 | M13 | Rollback via replay | done (`v0.3.0`) |
@@ -122,6 +120,16 @@ criterion by criterion in the
 | M25–M26 | Streaming bodies and app blob storage | shipped in `v0.5.0`. Constant-memory runs at the brief's sizes passed on two CPUs (+1.6 MiB for a 300 MB upload, +1.4 MiB for a 1 GB response), not on the test VPS. Blob shipping is tested against directory buckets and a local S3 server |
 | M27 | Admin web interface | accepted on a single node by the maintainers on 2026-11-29 (`v0.6.0`). The `v0.6.1` release binary passes the browser acceptance `scripts/e2e-ui-oidc.py` with its synthetic OIDC provider (1,264 checks: OpenAPI operations only, OIDC sign-in and an `Approval` with the verified identity, `pii:read` in the diff view, WCAG 2.2 AA) up to its final cluster gate, which needs M16; the cluster status view shows a standalone node. Sign-in and an approval through a real OIDC provider (Dex) were checked separately. The `nightly` workflow's `ui-oidc` job runs the browser acceptance up to the cluster gate, through `scripts/e2e-ui-oidc-sandbox.sh` ([#1051](https://github.com/G-man3207/Kronik/pull/1051)), and passed on the `v0.6.1` release commit. What the cluster gate may require is decided ([#2008](https://github.com/G-man3207/Kronik/issues/2008), below), and the gate passed against three members on three VPSs on 2026-12-20 (`e2e-ui-oidc.py --cluster-only`, [#2131](https://github.com/G-man3207/Kronik/pull/2131)); the maintainers have not accepted M27 on a cluster |
 | M28 | OpenTelemetry and audit export | done (`v0.4.0`) |
+
+### M10: approval through Kronik Cloud
+
+On 2026-12-21 the maintainers accepted [M10 criterion 4](https://github.com/G-man3207/Kronik/issues/2004)
+on a private pull request rather than requiring a public deployment exercise.
+The `v0.6.5` Action checked two successive heads and updated the same comment.
+A person used the production Kronik Cloud service to approve the second
+proposal. The staging node retained the approval for the exact diff and
+verified-through LSN across a restart. The workload was synthetic. The PR
+checks were neutral, and the change was neither merged nor promoted.
 
 ## Remaining work
 
@@ -165,8 +173,6 @@ strongest ones are:
   together run at 47.2x to 62.1x on the production path. The test machine,
   which is slower, stays as the floor at 13.2x to 14.3x
   ([#611](https://github.com/G-man3207/Kronik/issues/611)).
-- **M10 criterion 4.** A real end-to-end run of the GitHub Action needs a
-  public example repository and a daemon the GitHub runners can reach.
 - **M22 criterion 3.** WASI 0.3 components cannot pass determinism and
   identity replay until a pinned Wasmtime ships the p3 previews as stable.
 - **Destroyed-VPS demonstration.** Run on two VPSs, not accepted yet
