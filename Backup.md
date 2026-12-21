@@ -26,16 +26,22 @@ when shipping is enabled with more than one shard.
 1. Configure `[ship] enabled = true`, with the actual `s3://bucket/prefix` and
    optional S3-compatible endpoint, following the [operations guide](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#shipping-to-object-storage).
    Protect bucket credentials and verify the retention/lifecycle policy.
-2. Record the binary's `kronik --version`, configuration identity and current
-   `kronik --json integrity`. Keep the state hash, log hash and applied LSN in
-   the incident/drill record; do not dump private actor state into that record.
-3. Create a snapshot and wait for shipping to complete:
+2. Record the binary's `kronik --version` and configuration identity. For a
+   drill, pause writes while taking the snapshot and recording the recovery
+   point.
+3. On the **source only**, create a snapshot, then record integrity and wait
+   for shipping. Replace the example socket with the source's:
 
    ```sh
-   kronik snapshot create --reason 'recovery point before maintenance'
-   kronik --json snapshot list
+   kronik --socket /owned/source/api.sock snapshot create --reason 'recovery point before maintenance'
+   kronik --socket /owned/source/api.sock --json integrity
+   kronik --socket /owned/source/api.sock --json snapshot list
    ```
 
+   Keep `state_hash`, `log_first_lsn`, `log_hash` and `applied_lsn` in the
+   incident/drill record; do not dump private actor state into that record.
+   The snapshot operation adds an audit record, so the applied LSN can be
+   higher than the snapshot's LSN. Wait for the log through the applied LSN.
    Check the actual snapshot's shipped status, and that the uploaded manifest
    and referenced objects are available. Uploading files without the final
    manifest is not a completed snapshot. An active log tail can lag its latest

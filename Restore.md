@@ -22,7 +22,39 @@ existing encrypted store.
 
 1. Keep the source and failed installation intact for investigation. Select the
    actual bucket/prefix and shipped recovery point, not a guessed LSN.
-2. Review a dry run, then restore into the empty recovery directory:
+   For a drill, pause writes and record the source's `applied_lsn`,
+   `log_first_lsn`, `log_hash` and `state_hash` **after** taking the snapshot.
+   Wait for shipping to cover that LSN. The snapshot's own LSN can be earlier.
+   This is the **source only** (use its actual socket):
+
+   ```sh
+   kronik --socket /owned/source/api.sock --json integrity
+   ```
+
+   If the source is gone, use the saved [backup record](Backup) instead.
+   Don't compare a later source state with an earlier recovery point.
+
+2. Prepare `/owned/recovery/kronik.toml` in a fresh private directory.
+   Use the same `data_dir` as `restore --data-dir`, a new socket and a free
+   loopback gateway port, distinct from the source's. Keep shipping off so
+   the drill cannot write back to the backup. For example:
+
+   ```toml
+   [server]
+   data_dir = "/owned/recovery/data"
+   api_socket = "/owned/recovery/api.sock"
+   http_listen = "127.0.0.1:18081"
+   admin_listen = "127.0.0.1:0"
+
+   [foreign]
+   run_dir = "/owned/recovery/run"
+
+   [ship]
+   enabled = false
+   ```
+
+   Add the original key-source settings as needed. Review a dry run, then
+   restore into the empty recovery directory:
 
    ```sh
    kronik restore --from s3://example-backups/installation \
@@ -59,11 +91,14 @@ existing encrypted store.
    `--allow-missing-keys` and `--without-keystore` explicitly accept unreadable
    or discarded subject keys; they are data-loss decisions, not routine fixes.
 4. If the candidate engine differs, follow the [upgrade runbook](Upgrade)
-   before starting it. Start only this owned recovered instance using its own
-   config, gateway port and API socket:
+   before starting it. In a separate terminal, start the **recovered
+   daemon**. Clear inherited server overrides for this process only:
+   `KRONIK_API_SOCKET`, for example, overrides the file even for `serve`.
 
    ```sh
-   kronik serve --config /owned/recovery/kronik.toml
+   env -u KRONIK_DATA_DIR -u KRONIK_API_SOCKET -u KRONIK_HTTP_LISTEN \
+     -u KRONIK_ADMIN_LISTEN -u KRONIK_API_LISTEN \
+     kronik serve --config /owned/recovery/kronik.toml
    ```
 
    The first start of a restored directory may install the newest snapshot
@@ -73,15 +108,63 @@ existing encrypted store.
    branch's state`, and `kronik upgrade check` on the restored directory notes
    it before the start.
 
-5. Compare `kronik --json integrity --through <source-LSN>` against the recorded
-   source state/log hashes. Check `keys_missing` is empty and read known
-   fixture key-value and SQL values. Confirm the next audit records include
-   the real restore marker; new mutations may legitimately increase the head.
-   Forks/proposals/diffs not shipped by the format are not magically restored.
-6. Perform an identity replay of the recovered fixture's recorded roots in
-   isolated and continuous modes. Require complete roots, no behavioral
-   changes and no synthetic/approximate effects before declaring recovery.
-   Reopen external traffic only after the actual checks pass.
+5. **Verify the recovered daemon before sending it any traffic.** A new CLI
+   process does not inherit `serve --config`. Keep `--socket` on every
+   command, even when the source is the default via `KRONIK_API_SOCKET` or
+   `KRONIK_URL`. Use a client shell without a source `KRONIK_TOKEN`.
+   Set `source_lsn` to the recorded decimal `applied_lsn` from step 1;
+   it must match `Log last LSN` from step 2 for this comparison.
+
+   ```sh
+   kronik --socket /owned/recovery/api.sock --json integrity --through "${source_lsn:?}"
+   kronik --socket /owned/recovery/api.sock --json audit show --from "$((source_lsn + 1))"
+   ```
+
+   Require the same `log_first_lsn`, `log_hash` and `state_hash` as the
+   source, `through_lsn` equal to `source_lsn`, `keys_missing` empty and
+   `keys_missing_count` zero where reported. `--through` limits the log
+   hash, not the state hash. On a quiet same-engine drill the recovered
+   `applied_lsn` is one higher and the audit line at that LSN must say
+   `restore`. Matching hashes alone can mean you checked the source twice.
+   Account for any other records (for example an engine upgrade) before
+   proceeding.
+
+   Now read known key-value and SQL values through the **recovery gateway**.
+   Even a GET records a turn. These examples use the repository's counter
+   and notes fixtures; substitute your own routes and check the replies
+   against your fixture record.
+
+   ```sh
+   curl --noproxy '*' -fsS http://127.0.0.1:18081/counter/drill
+   curl --noproxy '*' -fsS http://127.0.0.1:18081/notes/drill
+   ```
+
+6. **Replay on the recovered daemon.** Forks, proposals and diffs are not
+   shipped. Choose a fresh name and set `fork_lsn` to a retained LSN after
+   the last deployment and before the fixture inputs. Stop replay at
+   `source_lsn` to exclude the checks you just ran. Stop on any error.
+
+   ```sh
+   export KRONIK_CONFIG=/owned/recovery/kronik.toml
+   kronik --socket /owned/recovery/api.sock --json fork create \
+     --at "${fork_lsn:?}" --name restored-identity --reason 'verify restore'
+   kronik --socket /owned/recovery/api.sock --json replay restored-identity \
+     --mode isolated --sample 100% --to "${source_lsn:?}" --reason 'verify restore'
+   kronik --socket /owned/recovery/api.sock --json replay restored-identity \
+     --mode continuous --sample 100% --to "${source_lsn:?}" --reason 'verify restore'
+   ```
+
+   In each `summary`, require the expected nonzero `root_inputs`, all
+   `replayed`, `verified_through_lsn` equal to `source_lsn`, `changed` false
+   and no divergent or unverifiable turns, approximate or synthetic effects.
+   Reopen external traffic only after the checks pass.
+
+**Same-host drill control (disposable fixtures only).** With the source
+still running and its socket set as `KRONIK_API_SOCKET` in the client shell
+(`KRONIK_URL` unset), stop only the recovery process with Ctrl-C in its
+terminal. The commands in steps 5 and 6 must now fail to connect. The
+source-only command in step 1 must still work. A successful recovery read
+now means the target is wrong.
 
 ## Drill record
 
