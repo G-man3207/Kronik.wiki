@@ -17,10 +17,10 @@ outcome is `require_approval`, it checks with GitHub that a reviewer approved
 this run for that environment, and records the reviewers in the Kronik
 approval. Without such an approval it approves and promotes nothing.
 
-> **Not yet run on GitHub.** The action and the reference workflow are tested
-> against a fake `kronik` and a fake GitHub API (`scripts/ci.sh action`).
-> Running them in a real GitHub repository, against a real daemon, is a
-> maintainer action that has not been done yet.
+> [The M10 exercise](https://github.com/G-man3207/Kronik/issues/2004) ran
+> the Action on two heads of a real pull request. A person approved the
+> second proposal through Kronik Cloud. That did not change the neutral
+> check, merge the pull request or deploy the change.
 
 ## What it does
 
@@ -89,7 +89,8 @@ The check run's conclusion and the step's result follow the policy outcome:
 `require_approval` is `neutral`, not `action_required`: the approval comes
 later, from the production environment after the merge, and a required check
 that is `action_required` would block the merge that leads there. The comment
-and the check run say that an approval is needed.
+and the check run are snapshots of the evaluation. A later approval in
+Kronik updates neither. See [Requiring approval before a merge](#requiring-approval-before-a-merge).
 
 Nothing to propose means main already runs every component, as on a pull
 request that changes only documentation: the comment and the check run say
@@ -185,6 +186,50 @@ itself. In the environment's protection rules, turn on **Prevent
 self-review** and turn off **Allow administrators to bypass configured
 protection rules**.
 
+## Requiring approval before a merge
+
+Making `Kronik proposal` a required check does **not** require approval.
+[GitHub accepts neutral and skipped checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging).
+
+**To require a human review today**, edit the branch protection rule for
+`main` under **Settings → Branches**. Select **Require a pull request before
+merging**, **Require approvals** (at least one) and **Dismiss stale pull
+request approvals when new commits are pushed**. Have the reviewer check
+that the Action's comment names the current head and read the summary
+before approving. This review covers the code change. It is not bound to
+a Kronik diff hash.
+
+**To require approval of the exact behavior diff**, you need a separate
+integration, not an Action input. A control panel or a receiver you run
+must publish its own check through its own GitHub App. After the App has
+posted the check, select **Require status checks to pass before merging**,
+add that check and select the App as its expected source, not **any source**.
+Keep the App credentials outside the pull request workflow.
+
+The integration must meet this [contract](https://github.com/G-man3207/Kronik/issues/2242#issuecomment-7920355280):
+
+1. Show the policy outcome and current approval status separately and link
+   to the proposal for review. Fail on `deny`. Keep `require_approval`
+   pending or failing until the approval is confirmed.
+2. Associate the current pull request head SHA with the proposal id and
+   intended Kronik installation. Use a token with just `read` to fetch
+   `GET /v1/proposals/{id}` there. For `require_approval`, match an entry
+   in `approvals` to the evaluated proposal's full `diff_hash` and
+   `verified_through_lsn`, not the approval record's own `lsn`. For a
+   cluster proposal, match the per-shard coverage in `cluster` too. A
+   request in `approval_requests` is not an approval. Once M30 is accepted,
+   an approval event can trigger another read.
+3. Re-evaluate on a new head or a changed diff. A late approval for the old
+   head must not count. Even on the same head, re-running `propose` creates
+   a new proposal id: do not carry the previous approval or check success
+   over to it. Lost contact, an expired, `stale` or `failed` proposal, or
+   a failed check update must never count as a pass.
+4. Keep tokens with `approve` or `promote` out of pull request jobs. The
+   pull request's own workflow builds the components and ties the proposal
+   to the head, so the check controls review, not production. Passing it
+   deploys nothing. After merge, `verify` makes a new proposal for `main`;
+   its protected environment review is still required.
+
 ## Inputs
 
 | Input | Default | Meaning |
@@ -275,8 +320,9 @@ on a real pull request or push. Aggregate CI (`.github/workflows/ci.yml`) and
 the long checks (`.github/workflows/nightly.yml`) do not start on push, pull
 request or a schedule; both are `workflow_dispatch` only
 ([ADR 0110](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0110-manual-github-workflows.md)). See the example README's
-**This repository's bounded proof** section. Local product proof does not replace
-the still-required real PR, updated comment/check and human-approved main run.
+**This repository's bounded proof** section. That optional exercise includes
+a protected environment review and promotion on `main`, which the M10
+pull request exercise did not test.
 
 It runs on `pull_request`, never `pull_request_target`, which would run a
 fork's code with the secrets. Every action is pinned to a full commit SHA, and
