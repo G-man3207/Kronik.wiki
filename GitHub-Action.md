@@ -24,14 +24,16 @@ approval. Without such an approval it approves and promotes nothing.
 
 ## Choosing a promotion workflow
 
-Check the **Action commit** in `uses:`. Changing the CLI's `version` alone
-does not change how the Action approves a proposal.
+Use the [reference workflow on `main`](https://github.com/G-man3207/Kronik/blob/main/docs/examples/kronik-ci.yml).
+It pins the Action and CLI to `v0.7.0`. Use a matching daemon. If you
+copied an earlier workflow, update the **Action commit** in every `uses:`
+as well as the [download URL and version](#what-it-does).
 
 **[v0.7.0](https://github.com/G-man3207/Kronik/releases/tag/v0.7.0) is the
-first release that binds approval to the reviewed diff.** With that Action
-or the one on `main`, review the proposal ID, full `b3:` diff hash and
-summary in `verify` before approving the environment. Pass both outputs
-from the same run:
+first release that binds approval to the reviewed diff.** Review the
+proposal ID, full `b3:` diff hash and summary in `verify` before approving
+the environment. The reference workflow passes both outputs from the same
+run. If upgrading an existing workflow, make the same changes:
 
 1. In `verify.outputs`, set `proposal-id: ${{ steps.propose.outputs.proposal-id }}`
    and `diff-hash: ${{ steps.propose.outputs.diff-hash }}` (the step has
@@ -45,20 +47,12 @@ waited, `APPROVAL_DIFF_MISMATCH` means **run verification again and review
 the new diff**. Promotion itself still catches up with traffic and checks
 policy again; the final diff can differ from the one approved.
 
-**The v0.6.5 Action in the [release example](https://github.com/G-man3207/Kronik/blob/v0.7.0/docs/examples/kronik-ci.yml)
-has three limits.** A green job does not prove that `main` was deployed:
+The [copy in the `v0.7.0` tag](https://github.com/G-man3207/Kronik/blob/v0.7.0/docs/examples/kronik-ci.yml)
+still pins the **v0.6.5 Action**. It approves by proposal ID alone, does
+not check the deployment receipt and can skip promotion for a newer run
+that failed, was cancelled or was not for the current head.
 
-- It passes only the proposal ID. If catch-up replaces the diff during
-  review, the Action can approve the replacement under the same ID.
-- It does not check the deployment receipt. It can report `promoted`
-  without a deployment, epoch or LSN.
-- If the branch moved, any newer push run of the same workflow on that
-  branch for a different commit counts, even a failed or cancelled run
-  or one not for the current head. The older job can pass as `skipped`
-  without either run deploying anything.
-
-To bind approval to the reviewed diff and check receipts and newer runs
-with a source build, use
+For a source build, use
 [`docs/examples/kronik-ci-source.yml`](https://github.com/G-man3207/Kronik/blob/main/docs/examples/kronik-ci-source.yml)
 **instead of** the release workflow for pushes to `main`. It shows both
 outputs above. Follow the [runner setup](https://github.com/G-man3207/Kronik/blob/main/examples/github-flow/README.md#bind-approval-to-the-reviewed-diff-source-builds):
@@ -88,12 +82,12 @@ Without `base-url` it uses the `kronik` already on `PATH`. The Action needs
 a Linux runner with `python3` 3.9 or newer.
 
 **Match the Action pin, download URL and version.** Read `KRONIK_VERSION`
-in the [reference workflow](#the-reference-workflow). For example, for
-`0.6.5` the Action pin is the full commit SHA tagged
-[`v0.6.5`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5) and
-the repository variable `KRONIK_BASE_URL` is
-`https://github.com/G-man3207/Kronik/releases/download/v0.6.5` or a mirror
-of the archive and its Sigstore bundle. See the [limits of that pin](#choosing-a-promotion-workflow).
+in the [reference workflow](#the-reference-workflow). For `0.7.0`, pin
+`G-man3207/Kronik/action@db6366ffe3e1721af4d23bf0a040dbc8c4af76ce`
+(the commit tagged [`v0.7.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.0)).
+Set the repository variable `KRONIK_BASE_URL` to
+`https://github.com/G-man3207/Kronik/releases/download/v0.7.0` or a mirror
+of the archive and its Sigstore bundle.
 An unsigned historical release such as `v0.3.0` is not a substitute.
 
 `base-url` remains `https://` or `file://`, or `http://` to a loopback IP.
