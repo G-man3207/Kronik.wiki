@@ -8,7 +8,7 @@ remote Kronik daemon from CI with `kronik`'s own commands:
   comments the proposal's summary on the pull request;
 - after the merge, a `verify` job proposes main's components the same way and
   puts the summary in its job summary; a `promote` job, in a protected GitHub
-  environment, then promotes exactly that proposal.
+  environment, then asks Kronik to promote that proposal.
 
 The human approval is GitHub's: a required reviewer of the
 `kronik-production` environment approves the `promote` job after reading the
@@ -21,6 +21,49 @@ approval. Without such an approval it approves and promotes nothing.
 > the Action on two heads of a real pull request. A person approved the
 > second proposal through Kronik Cloud. That did not change the neutral
 > check, merge the pull request or deploy the change.
+
+## Choosing a promotion workflow
+
+Check the **Action commit** in `uses:`. Changing the CLI's `version` alone
+does not change how the Action approves a proposal.
+
+**[v0.7.0](https://github.com/G-man3207/Kronik/releases/tag/v0.7.0) is the
+first release that binds approval to the reviewed diff.** With that Action
+or the one on `main`, review the proposal ID, full `b3:` diff hash and
+summary in `verify` before approving the environment. Pass both outputs
+from the same run:
+
+1. In `verify.outputs`, set `proposal-id: ${{ steps.propose.outputs.proposal-id }}`
+   and `diff-hash: ${{ steps.propose.outputs.diff-hash }}` (the step has
+   `id: propose`).
+2. In the `promote` step's `with`, set `proposal: ${{ needs.verify.outputs.proposal-id }}`
+   and `diff-hash: ${{ needs.verify.outputs.diff-hash }}`. A missing or
+   shortened hash with a nonempty proposal fails with `BAD_REQUEST`.
+
+Never fetch a fresh hash in `promote`. If the diff changed while the job
+waited, `APPROVAL_DIFF_MISMATCH` means **run verification again and review
+the new diff**. Promotion itself still catches up with traffic and checks
+policy again; the final diff can differ from the one approved.
+
+**The v0.6.5 Action in the [release example](https://github.com/G-man3207/Kronik/blob/v0.7.0/docs/examples/kronik-ci.yml)
+has three limits.** A green job does not prove that `main` was deployed:
+
+- It passes only the proposal ID. If catch-up replaces the diff during
+  review, the Action can approve the replacement under the same ID.
+- It does not check the deployment receipt. It can report `promoted`
+  without a deployment, epoch or LSN.
+- If the branch moved, any newer push run of the same workflow on that
+  branch for a different commit counts, even a failed or cancelled run
+  or one not for the current head. The older job can pass as `skipped`
+  without either run deploying anything.
+
+To bind approval to the reviewed diff and check receipts and newer runs
+with a source build, use
+[`docs/examples/kronik-ci-source.yml`](https://github.com/G-man3207/Kronik/blob/main/docs/examples/kronik-ci-source.yml)
+**instead of** the release workflow for pushes to `main`. It shows both
+outputs above. Follow the [runner setup](https://github.com/G-man3207/Kronik/blob/main/examples/github-flow/README.md#bind-approval-to-the-reviewed-diff-source-builds):
+build the CLI and daemon from the pinned Action commit, put `kronik` on
+`PATH` on isolated runners and omit `KRONIK_BASE_URL`.
 
 ## What it does
 
@@ -44,14 +87,14 @@ It puts `kronik` on `PATH` for later steps and prints `kronik --version`.
 Without `base-url` it uses the `kronik` already on `PATH`. The Action needs
 a Linux runner with `python3` 3.9 or newer.
 
-**Match the Action pin, download URL and version.** The reference workflow
-pins the Action to the full commit SHA tagged `v0.6.5`, a [published signed
-release](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5). It passes
-`env.KRONIK_VERSION` (`0.6.5`) as `version` and the repository variable
-`KRONIK_BASE_URL` as `base-url`. Set the variable to
+**Match the Action pin, download URL and version.** Read `KRONIK_VERSION`
+in the [reference workflow](#the-reference-workflow). For example, for
+`0.6.5` the Action pin is the full commit SHA tagged
+[`v0.6.5`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5) and
+the repository variable `KRONIK_BASE_URL` is
 `https://github.com/G-man3207/Kronik/releases/download/v0.6.5` or a mirror
-of the archive and its Sigstore bundle. An unsigned historical release such
-as `v0.3.0` is not a substitute.
+of the archive and its Sigstore bundle. See the [limits of that pin](#choosing-a-promotion-workflow).
+An unsigned historical release such as `v0.3.0` is not a substitute.
 
 `base-url` remains `https://` or `file://`, or `http://` to a loopback IP.
 Version selects the exact authenticated tag, not a new trust root. Fresh
@@ -66,7 +109,7 @@ Then, by `command`:
 | --- | --- |
 | `install` | Nothing more. |
 | `propose` | `kronik propose <components> --async`, `kronik proposal wait`, `kronik diff show --summary`; then a check run named `Kronik proposal` on the commit and, on a pull request, one comment (created, then updated by later runs). |
-| `promote` | `kronik proposal wait` and `kronik diff show --summary` for the proposal in the input `proposal`; then, when the outcome is `require_approval`, the GitHub approval check and `kronik approve`; then `kronik promote`. It refuses to run for a pull request event. |
+| `promote` | `kronik proposal wait` for `proposal`, checking `diff-hash` from v0.7.0, then `kronik diff show --summary`. If approval is needed, checks the GitHub review and runs `kronik approve` before `kronik promote`. Refuses pull request events. |
 
 Every `kronik` call is bounded by the input `timeout` plus a margin (the
 smaller of `timeout` and one minute), so a stalled connection ends with
@@ -94,10 +137,10 @@ Kronik updates neither. See [Requiring approval before a merge](#requiring-appro
 
 Nothing to propose means main already runs every component, as on a pull
 request that changes only documentation: the comment and the check run say
-that nothing changed, the outputs are `proposal-id` empty, `outcome` `none`
-and `status` `unchanged`, and the reference workflow skips `promote`.
+that nothing changed, `proposal-id` and (from v0.7.0) `diff-hash` are empty,
+`outcome` is `none`, `status` is `unchanged`, and the workflow skips `promote`.
 
-A summary that cannot be read is no verdict on the proposal. When `kronik
+In v0.6.5 a failed summary read fails the step. From v0.7.0, when `kronik
 diff show --summary` fails after `kronik proposal wait` returned, because
 the daemon is unreachable for a moment, the token lacks the scope the read
 needs or the diff cannot be rendered, the check run and the step follow the
@@ -155,10 +198,14 @@ approve the deployment with a comment such as `p-... looks right`. Without
 such an approval (an environment without required
 reviewers, an administrator who bypassed them, a job without
 `environment:`), the step fails without approving or promoting, and prints
-the command for a person who reviewed the proposal to run, such as:
+the command for a person who reviewed the proposal to run. From v0.7.0,
+both automatic and manual approval use `--diff-hash`. Use the proposal ID
+and full hash from `verify`, for example:
 
 ```sh
-kronik approve p-... --reason 'reviewed proposal p-... of owner/repo: https://github.com/owner/repo/actions/runs/...'
+kronik approve p-246d24b5ec78 \
+  --diff-hash b3:a6f0d829bc1d548e8ba7bd9a815be5d5cfe2411d4357820e00da80e3acd3e9d5 \
+  --reason 'reviewed the verify job for this proposal'
 ```
 
 Re-run the job after that: a proposal already approved in Kronik is promoted
@@ -172,12 +219,17 @@ for (`GITHUB_SHA`) is still the head of its branch (`GITHUB_REF`, through
 the branch moved on, it promotes nothing: an older commit's proposal would
 put its code back over the newer commit's. It then looks for a newer push run
 of the same workflow on the branch (`GET
-/repos/{repo}/actions/workflows/{workflow}/runs`, `actions: read`): a run with
-a higher id than this one, for another commit. If there is one, that run
-promotes the newer commit, and this step passes with a notice and the status
-`skipped`. If there is none, nothing would promote the branch's head, so the
-step fails, telling to re-run the workflow for the new head or printing the
-`kronik promote` command for a person. A GitHub API error fails the step.
+/repos/{repo}/actions/workflows/{workflow}/runs`, `actions: read`). From
+v0.7.0 the step passes as `skipped` only if a run with a higher ID **for
+the current head** is pending, running or completed successfully. Otherwise
+the step fails. A GitHub API error also fails the step. After a skip, check
+the run for the current head and rerun it if needed.
+
+From v0.7.0, when the Action runs `kronik promote`, it requires a non-dry-run
+deployment receipt with an epoch and LSN. A missing or invalid receipt
+fails the job without retrying: the outcome is unknown. Check
+`kronik proposal status <id>` and `kronik deployments list` before retrying,
+also if v0.6.5 reports `None` for either number.
 
 Required reviewers are a GitHub plan feature: on Free, Pro and Team they work
 only in public repositories; on Enterprise in any repository. Environment
@@ -239,6 +291,7 @@ The integration must meet this [contract](https://github.com/G-man3207/Kronik/is
 | `version` | empty | Exact signed version when `base-url` is set; controls the expected workflow/tag and source ref. |
 | `components` | `dist` | Whitespace-separated `.wasm` files, globs or directories, searched for `*.wasm`. |
 | `proposal` | empty | `promote`: the proposal to promote, the `verify` job's `proposal-id`. Empty: nothing to promote, with a notice. |
+| `diff-hash` | empty | Since v0.7.0. Required by `promote` whenever `proposal` is set, even for `allow` or an existing approval. Pass the full `diff-hash` output from `verify`. |
 | `environment` | `kronik-production` | `promote`: the job's environment, whose approval of the run is required for `require_approval`. |
 | `reason` | the pull request or commit, the actor and the run URL | The reason recorded with the proposal and the promotion. |
 | `window` | `kronik propose`'s | The replay window, such as `1h`. |
@@ -252,8 +305,9 @@ The integration must meet this [contract](https://github.com/G-man3207/Kronik/is
 | Output | Meaning |
 | --- | --- |
 | `proposal-id` | The proposal's id, `p-...`; empty when there was nothing to propose. |
-| `outcome` | `allow`, `require_approval` or `deny`; `none` when there was nothing to propose; `error` when the proposal failed. |
-| `status` | The proposal's status, such as `evaluated`, `approved`, `rejected` or `promoted`; `unchanged` when there was nothing to propose; `skipped` when `promote` left the proposal to a newer run because the branch moved on; `failed` when it failed. |
+| `diff-hash` | Since v0.7.0. The full verified diff hash (`b3:` followed by 64 lowercase hex digits). Empty if no diff was verified. |
+| `outcome` | `allow`, `require_approval` or `deny`; `none` when there was nothing to propose; `error` on proposal failure or, from v0.7.0, promotion failure. |
+| `status` | The proposal's status, such as `evaluated`, `approved`, `rejected` or `promoted`; `unchanged` when there was nothing to propose; `skipped` when the branch moved and a newer run qualified (not proof of deployment); `failed` on failure. |
 
 ## Connection and tokens
 
@@ -305,7 +359,8 @@ Copy it to `.github/workflows/kronik.yml` in the repository of your actors,
 replace the `kronik build` placeholders with your build, and set the variable,
 secrets and environment its header names. To change releases, update
 `KRONIK_BASE_URL`, the workflow's `KRONIK_VERSION` and every Kronik action
-pin together, using the full commit SHA of the signed release tag.
+pin together, using the full commit SHA of the signed release tag. When
+moving from v0.6.5, [pass both outputs to `promote`](#choosing-a-promotion-workflow).
 `examples/github-flow` in the Kronik repository is a whole
 repository's content with this workflow and a Rust actor, and the steps to
 run the flow on GitHub end to end.
@@ -334,13 +389,10 @@ job has only the permissions it needs: `propose` `contents: read`,
 Each job has a `timeout-minutes`.
 
 `propose` runs once per pull request at a time: a new push cancels the older
-run. `promote` needs `verify` and runs only when `verify` proposed something;
-the reviewers approve it after `verify`'s summary is there, and it promotes
-exactly that proposal, so what they approve is what reaches production. Its
-`concurrency` group runs one promotion at a time; GitHub keeps at most one
+run. `promote` needs `verify` and runs only when `verify` proposed something.
+Reviewers read `verify`'s summary before approving the job. The `concurrency`
+group runs one promotion at a time; GitHub keeps at most one
 pending run in a group, so a newer pending promotion cancels an older pending
 one. When another promotion lands between `verify` and `promote`, `promote`
-fails with `PROPOSAL_STALE`. Do not re-run that run: its commit is no longer
-the newest, and its proposal would undo newer code (the re-run promotes
-nothing anyway: it skips when a newer run exists, and fails otherwise). Re-run
-the newest run on the branch, or push a new commit.
+fails with `PROPOSAL_STALE`. Run the workflow for the current head rather
+than trying to promote a superseded commit.
