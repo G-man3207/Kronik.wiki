@@ -177,7 +177,15 @@ existing encrypted store.
    In each `summary`, require the expected nonzero `root_inputs`, all
    `replayed`, `verified_through_lsn` equal to `source_lsn`, `changed` false
    and no divergent or unverifiable turns, approximate or synthetic effects.
-   Reopen external traffic only after the checks pass.
+   Keep the isolated daemon off the public network.
+
+7. **Return a single node to service after verification.** Stop the
+   isolated daemon. On the replacement host follow [Restoring onto a new
+   machine](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#restoring-onto-a-new-machine)
+   from the beginning. Restore the verified backup into the service's own
+   empty directory, not over the drill or the installer's first start.
+   Keep shipping off until the service checks pass, then ship to a new
+   prefix before reopening traffic.
 
 **Same-host drill control (disposable fixtures only).** With the source
 still running and its socket set as `KRONIK_API_SOCKET` in the client shell
