@@ -116,7 +116,7 @@ establish the complete M33 release corpus or all future interfaces.
 `tests/compatibility/releases.json` is the versioned
 `kronik.compatibility-index/v2` inventory. Its separately declared
 `published_releases` set must exactly match its covered cases. It pins the actual
-published v0.1.0, v0.3.0, v0.4.0, v0.4.1, v0.5.0, v0.6.0, v0.6.1 and v0.6.5 producer binary digests, source
+published v0.1.0, v0.3.0, v0.4.0, v0.4.1, v0.5.0, v0.6.0, v0.6.1, v0.6.5 and v0.7.0 producer binary digests, source
 commits, immutable exported manifest digests, original root counts, genuine
 counter/SQL component bytes - and from v0.5.0 the media/room component bytes too -
 and the API, CLI JSON, diff and WIT source snapshots of those tags. Every snapshot
@@ -148,7 +148,8 @@ v0.6.1 artifact reports `kronik 0.6.1`, records Wasmtime 50.0.3 and names
 engine `kronik-0.6.1+wasmtime-50.0.3`; it is a patch release on the v0.6.0 line.
 The v0.6.5 artifact reports `kronik 0.6.5`, records Wasmtime 50.0.3 and names
 engine `kronik-0.6.5+wasmtime-50.0.3`; it is a release on the v0.6 line,
-numbered between v0.6 and v0.7.
+numbered between v0.6 and v0.7. The v0.7.0 artifact reports `kronik 0.7.0`,
+records Wasmtime 50.0.5 and names engine `kronik-0.7.0+wasmtime-50.0.5`.
 
 The saved logs were produced by those binaries running the maintained test
 applications. Their embedded component bytes remain exactly as recorded.
@@ -208,6 +209,17 @@ its API, CLI-JSON and diff snapshots are the tag's, with what v0.6.5 added
 to them. The case is pinned to the ELF digest in the tagged
 `reproducibility.json` ([#1157](https://github.com/G-man3207/Kronik/issues/1157)).
 
+The v0.7.0 case runs the v0.6.0 scenario unchanged as well, and its 33
+original roots are again 7 counter, 2 notes, 10 media and 14 room inputs, as
+the release binary's own `kronik upgrade check` counts them; both identity
+replays replay all 33. Its counter and notes guests are the stored
+components' bytes; its media and room guests, which changed since v0.6.5,
+are the tag's own and stored beside the earlier ones. None of its four
+snapshots equals v0.6.5's: its API, CLI-JSON, diff and WIT snapshots are the
+tag's. The case is pinned to the ELF digest of the published x86_64 musl
+binary, which was installed with the release's own `install.sh`
+([#2492](https://github.com/G-man3207/Kronik/pull/2492)).
+
 The release corpus contains only single-node data directories; it does not test
 restarting a cluster member from a released data directory. Separately,
 `crates/kronik-cluster/tests/fixtures/v0.6.5/` holds hex fixtures produced by
@@ -229,14 +241,14 @@ python3 scripts/verify-compatibility.py \
 The work directory must not exist. The command copies, never upgrades in
 place, each immutable corpus; runs real `upgrade check`; compares the original
 state/log integrity hashes; requires **every original root** (nine in each
-case before v0.5.0, 32 in v0.5.0, 33 in v0.6.0, v0.6.1 and v0.6.5), not merely a positive root count, in the
+case before v0.5.0, 32 in v0.5.0, 33 in v0.6.0, v0.6.1, v0.6.5 and v0.7.0), not merely a positive root count, in the
 upgrade check and isolated/continuous identity replays; and verifies the
 historical key-backed result. It also deploys each release's genuine old
 counter and SQL components into a fresh fixture, checks committed state
 transitions, replays their five real inputs in both modes, consumes the public
 versioned diff, and runs the versioned public policy semantic cases. The v0.5.0,
-v0.6.0, v0.6.1 and v0.6.5 cases additionally replay their blob roots (nine,
-ten, ten and ten) and their 14 connection roots through the released media and room components and check
+v0.6.0, v0.6.1, v0.6.5 and v0.7.0 cases additionally replay their blob roots (nine,
+ten, ten, ten and ten) and their 14 connection roots through the released media and room components and check
 their answers. Any mismatch exits
 nonzero. The existing CI caller uses the already-built candidate; it must never
 regenerate producer output during CI.
@@ -386,15 +398,16 @@ producer data/manifest, the observed original root count, genuine tagged
 components, and exact tagged contract source bytes with Git-blob and SHA-256
 identities. Do not delete a published release to make the matrix green, rewrite
 old bytes for a new engine, or replace a tagged component with a new build.
-The currently retained v0.1.0/v0.3.0/v0.4.0/v0.4.1/v0.5.0/v0.6.0/v0.6.1/v0.6.5 snapshots were read
+The currently retained v0.1.0/v0.3.0/v0.4.0/v0.4.1/v0.5.0/v0.6.0/v0.6.1/v0.6.5/v0.7.0 snapshots were read
 directly from source commits `f4d9d9e2cccf515cb5cc4952c0e8a3f643372e34`,
 `d9d460bc89f6ae30962ef16238b8fcaa6485a8de`,
 `90e0c92194514ad141a6273f26fc99f34145acff`,
 `34f0a8ce4251f10c44b243d337cbf0e9a203cdfc`,
 `fcc5bf5a3eaa2dd68bc3bf3bdd0ef64b0cf5bf75`,
 `8097759e3d0581ed3e29556d7433a0c5c86f62d7`,
-`038949e90f71fbd836b730cdc626842c8895d053` and
-`be52b753bd0513382caf82957401db5a2795eb6c`, apart from the declared edit of
+`038949e90f71fbd836b730cdc626842c8895d053`,
+`be52b753bd0513382caf82957401db5a2795eb6c` and
+`db6366ffe3e1721af4d23bf0a040dbc8c4af76ce`, apart from the declared edit of
 three CLI-JSON snapshots above. Each is the commit its release tag names; the
 verifier refuses a catalog that adds, omits or moves a case across the
 repository's `v0.x` tags. A later edit of a snapshot declares itself the same

@@ -43,8 +43,8 @@ Before its tag, the `v0.7.0` release commit (`db6366ff`) passed the hosted
 `ci` workflow ([run 51009536191](https://github.com/G-man3207/Kronik/actions/runs/51009536191)). Every job of the hosted `nightly` and `isolation`
 workflows passed on `6d6fd85d` ([run 50932204191](https://github.com/G-man3207/Kronik/actions/runs/50932204191), [run 50932208248](https://github.com/G-man3207/Kronik/actions/runs/50932208248)),
 which differs from the release commit only in two test files that neither
-workflow runs. The release build is the same bytes from both commits. A
-release build for x86_64 (SHA-256
+workflow runs. A local release build of either commit gives the same bytes.
+That x86_64 glibc build, not the published musl archive (SHA-256
 `e0fc29111e448b6b2a0cbbdaba57fb6fb3eb3f918e846a65c44485d6c90e38d6`,
 `kronik 0.7.0`, engine `kronik-0.7.0+wasmtime-50.0.5`) passed the upgrade
 drill from data that the published `v0.6.5` wrote, each start after that
