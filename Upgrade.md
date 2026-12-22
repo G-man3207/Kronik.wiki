@@ -6,7 +6,7 @@ engine-compatibility exemption.
 
 ## Cluster members
 
-On `main`, not in a release yet, `kronik upgrade roll --binary <PATH>`
+From `v0.7.0`, `kronik upgrade roll --binary <PATH>`
 (M19, [ADR 0212](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0212-roll-an-engine-change-member-by-member.md))
 changes the members one at a time, the leader of shard 0 last: drain,
 `kronik upgrade check` with the new binary, switch, health check, end of the
@@ -34,6 +34,15 @@ switched can be led only by members on the new engine. So change one member
 at a time, drained first with `kronik node drain`, and the member that leads
 shard 0 last. Going back needs the old binary's own check of every shard.
 With `--shards 1` the check and the start are a single node's.
+
+A cluster of `v0.6.5` members cannot be rolled. Its members know neither
+drains nor a check of each shard, so `kronik upgrade roll` and `kronik node
+drain` refuse a `v0.6.5` member and change nothing. Change every member at
+once, with the cluster stopped: stop the service on every member, run the
+new binary's `kronik upgrade check` on each, put the new binary in place on
+each, and start them all. Run every check before the first start. A cluster
+cannot go back to `v0.6.5`, so try the upgrade on a copy of the members first
+([Upgrading from v0.6.5](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#upgrading-from-v065)).
 
 ## Procedure
 
@@ -121,6 +130,16 @@ so the backup of step 1 is the way back, and some reads answer 503
 `SECRET_UNAVAILABLE` after the upgrade until retention has deleted the old
 snapshots. What was checked, and how to end it, is in [Upgrading from v0.3.0
 or older](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#upgrading-from-v030-or-older).
+
+Data written by v0.6.5 needs the procedure above: `v0.7.0` changes the
+engine from `kronik-0.6.5+wasmtime-50.0.3` to
+`kronik-0.7.0+wasmtime-50.0.5`, and a start before `kronik upgrade check`
+stops with `ENGINE_VERSION_MISMATCH`. The upgrade replaces the binary and
+does not run `serve --init`, so a root service stays root. A v0.6.5 cluster
+changes all its members at once (see [Cluster members](#cluster-members)).
+What was drilled, the configuration that a start now refuses and how to go
+back are in [Upgrading from
+v0.6.5](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#upgrading-from-v065).
 
 ## Compatibility drill
 

@@ -5,8 +5,8 @@ with the release binary. A reader without a public DNS name or a bucket can
 do every step; the steps that need one say what to do instead.
 
 Releases are on [GitHub](https://github.com/G-man3207/Kronik/releases).
-Current consumers require an actually signed exact tag: `v0.6.5`, `v0.6.1`,
-`v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` are attested, while the historical `v0.3.0` and `v0.1.0` remain
+Current consumers require an actually signed exact tag: `v0.7.0`, `v0.6.5`,
+`v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` are attested, while the historical `v0.3.0` and `v0.1.0` remain
 unsigned and are refused. Follow the [installation trust contract](Installing),
 or build unreleased code from a trusted checkout with `cargo build -p kronik`
 and put `target/debug` on `PATH`. The rest of this journey uses that trusted
@@ -22,7 +22,7 @@ Node.js 24 from NodeSource:
 apt-get update && apt-get install -y curl ca-certificates
 curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
 apt-get install -y nodejs
-curl -fsSL "https://github.com/G-man3207/Kronik/releases/download/v0.6.5/install.sh" | sh
+curl -fsSL "https://github.com/G-man3207/Kronik/releases/download/v0.7.0/install.sh" | sh
 kronik doctor
 ```
 
@@ -40,12 +40,12 @@ concern only foreign actors: the Wasm actors on this page run without them.
 
 `kronik serve --init` writes `/etc`, creates the `kronik` system group and a
 systemd unit and, with `--domain`, asks Let's Encrypt for a certificate on port
-443. Do not run it on a host you do not own. In v0.6.5 the unit runs the daemon
-as root, as in earlier versions, and `kronik serve --init --rootless` installs
-the nonroot service of M21 instead, with its own `kronik` user and units
-(opt-in; its installed proofs passed on Ubuntu 24.04). From 0.7.0, already on
-`main`, the nonroot service is the default, and `kronik serve --init --root`
-installs the root one. The nonroot service needs systemd 255 or newer, and on
+443. Do not run it on a host you do not own. From v0.7.0 the unit runs the
+daemon as the nonroot service of M21, with its own `kronik` user and units
+(its installed proofs passed on Ubuntu 24.04), and
+`kronik serve --init --root` installs the root service that earlier
+versions installed by default. An upgrade does not change an installed
+service. The nonroot service needs systemd 255 or newer, and on
 a host without it the command stops and names `--init --root`. See the plan first, and the
 [operations guide](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md) for the real setup:
 

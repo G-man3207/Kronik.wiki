@@ -217,8 +217,8 @@ The integration must meet this [contract](https://github.com/G-man3207/Kronik/is
    in `approvals` to the evaluated proposal's full `diff_hash` and
    `verified_through_lsn`, not the approval record's own `lsn`. For a
    cluster proposal, match the per-shard coverage in `cluster` too. A
-   request in `approval_requests` is not an approval. Once M30 is accepted,
-   an approval event can trigger another read.
+   request in `approval_requests` is not an approval. With the event stream
+   of M30 (`v0.7.0`), an approval event can trigger another read.
 3. Re-evaluate on a new head or a changed diff. A late approval for the old
    head must not count. Even on the same head, re-running `propose` creates
    a new proposal id: do not carry the previous approval or check success

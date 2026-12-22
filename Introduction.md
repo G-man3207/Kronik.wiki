@@ -9,8 +9,8 @@ against real production traffic before it goes live. The determinism covers
 everything that runs as Wasm actors, including their SQL state.
 
 Kronik is in beta: it has released `v0.1.0`, `v0.3.0`, `v0.4.0`, `v0.4.1`,
-`v0.5.0`, `v0.6.0`, `v0.6.1` and `v0.6.5`, and is not ready for production. This page describes what the
-code on `main` does (`0.7.0-dev`; the latest release is `v0.6.5`). The [project status page](https://github.com/G-man3207/Kronik/wiki/Project-status)
+`v0.5.0`, `v0.6.0`, `v0.6.1`, `v0.6.5` and `v0.7.0`, and is not ready for production. This page describes what the
+code on `main` does (`0.8.0-dev`; the latest release is `v0.7.0`). The [project status page](https://github.com/G-man3207/Kronik/wiki/Project-status)
 shows how far the work has come, including what has not been run on a VPS. The
 [quickstart](Quickstart) is the finished-product journey with the
 commands that exist today.
@@ -72,12 +72,11 @@ What the code does today, on one node:
   GitHub-hosted Ubuntu 24.04 runners, virtual machines with nested KVM on
   AMD and Intel hosts, and have not run on bare metal or aarch64. gVisor
   stays the default. `kronik serve --init` installs the nonroot service
-  (M21), the default from 0.7.0, and `--init --root` the root service of
+  (M21), the default from `v0.7.0`, and `--init --root` the root service of
   earlier versions. The nonroot service's installed proofs passed on the same
   kind of runner with AppArmor's restriction on user namespaces active and
-  with it lifted; it has not run on other distributions. In `v0.6.5` the root
-  service is still the default, and the nonroot one the opt-in
-  `--init --rootless`.
+  with it lifted; it has not run on other distributions. An upgrade leaves
+  an installed root service as it is.
 - **Privacy (M8).** Values with a subject can be sealed. `erase` deletes a
   subject's keys and SQL rows that have a `_subject` value. A turn with a
   subject cannot write a table without a `_subject` column. Old rows in
@@ -126,23 +125,29 @@ interface (M27) shipped in `v0.6.0` and is accepted on a single node: with
 TLS, the `server.admin_listen` listener serves it under `/ui/`, as an
 ordinary client of the same API
 ([operations guide](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md)).
-It shows a standalone node where its cluster view would be.
+Its cluster view shows what the member that answers reports; M27 is not
+accepted on a cluster.
 
-The cluster first shipped in `v0.6.5`; M16 is not yet accepted. A Raft group
+The cluster first shipped in `v0.6.5`, and the maintainers accepted it (M16)
+on three VPSs on 2026-12-21. A Raft group
 of our own, on Kronik's log, replicates a node's log to the other members,
 which fail over to a leader among them (`kronik cluster init`, `token`,
 `join`, `status` and `leave`). With `kronik cluster init --shards N` the
 actors spread over shards, a node per led shard, and a message to another
-shard goes through the sender's outbox and arrives once. It was verified on
-three VMs with 16 shards before it was merged. Secrets, privacy mode and
-erasure work on every shard. With more than one shard, only state rebases
-(`kronik rollback --by-replay`) are refused with `NOT_IMPLEMENTED`
-([#1071](https://github.com/G-man3207/Kronik/issues/1071)). A proposal
-replays only shard 0's history ([#1076](https://github.com/G-man3207/Kronik/issues/1076)).
-Distributed replay (M18) is not built
-([design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)).
-`kronik node drain`, placement by load (M17) and `kronik upgrade roll` (M19)
-are on `main` and not in a release yet.
+shard goes through the sender's outbox and arrives once. Secrets, privacy
+mode and erasure work on every shard. With more than one shard, state
+rebases (`kronik rollback --by-replay`) and deployment watches are refused
+with `NOT_IMPLEMENTED`
+([#1071](https://github.com/G-man3207/Kronik/issues/1071),
+[#2235](https://github.com/G-man3207/Kronik/issues/2235)), and a cluster's
+backup ships shard 0 only
+([#2000](https://github.com/G-man3207/Kronik/issues/2000)). `v0.7.0` adds
+`kronik node drain`, placement by load and failure zones (M17), forks and
+proposals over every shard with distributed replay (M18) and `kronik
+upgrade roll` (M19); the maintainers have not accepted those three. It also
+adds fleet control (M29: an installation enrolls with a controller and takes
+commands over a connection it opens itself) and an event stream with signed
+webhooks (M30), both accepted on 2026-12-21.
 
 ## Who it is for
 

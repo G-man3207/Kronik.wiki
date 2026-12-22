@@ -8,14 +8,14 @@ or duplicate external effects.
 
 Since `v0.6.5` a node can become a cluster member: `kronik cluster init`,
 `token`, `join`, `status` and `leave`, as the operations guide's "A cluster"
-section describes. The maintainers have not accepted the cluster yet, and
-this procedure has not been run as a drill against it. Three members in
+section describes. The maintainers accepted the cluster (M16) on 2026-12-21,
+but this procedure has not been run as a drill against it. Three members in
 containers or processes on one machine, or a single-node restart, do **not**
 exercise the M32 replacement target or close this runbook's three-node test
 environment criterion. Reconcile each step with `kronik cluster status` and
 the operations guide before executing a cluster drill. Before testing disk
-loss, upgrade every member to a build with `kronik cluster leave --lost`
-([#1869](https://github.com/G-man3207/Kronik/issues/1869)).
+loss, upgrade every member to `v0.7.0` or later, which has `kronik cluster
+leave --lost` ([#1869](https://github.com/G-man3207/Kronik/issues/1869)).
 
 ## Operational procedure
 

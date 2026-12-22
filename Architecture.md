@@ -37,7 +37,8 @@ approvals. M5 adds the MCP server, which serves the JSON API's operations as
 tools. M6 adds shipping and restore, M7 foreign actors in gVisor, M20 the
 opt-in microVM level, M24 long-lived connections, and M25 and M26 the blob
 store. M28 adds the OpenTelemetry and audit export. M16 adds the cluster runtime, first
-shipped in `v0.6.5` but not yet accepted.
+shipped in `v0.6.5` and accepted in `v0.7.0`; M17–M19 add placement, drains,
+cluster-wide replay and rolling upgrades to it (`v0.7.0`, not accepted).
 
 ## A turn, step by step
 
@@ -98,18 +99,17 @@ shipped in `v0.6.5` but not yet accepted.
 | `kronik-otel` | Traces and the audit export, built from committed log records | M28 |
 | `kronik-cluster` | The Raft core, the replicated log, the members and their transport | M16 |
 | `kronik-ui` | The admin web interface's assets, served by the admin listener under `/ui/`. Shipped in `v0.6.0`, for a single node | M27 |
-| `kronik-fleet` | Partial fleet enrollment, transport, operational events and webhooks. Not an accepted milestone | M29, M30 |
+| `kronik-fleet` | Fleet enrollment over mTLS, the outbound control connection, operational events and webhooks. Accepted in `v0.7.0` | M29, M30 |
 | `kronik-keyhelper` | Optional GNU process that talks to a PKCS#11 module. It is not linked into the musl daemon | M23 |
 | `kronik-keyhelper-protocol` | The `kronik.pkcs11/v1` messages, limit and checks that the daemon and `kronik-keyhelper` share | M23 |
 | `kronik-guest-init` | Static PID 1 for a microVM guest | M20 |
 | `kronik-testhost` | Harness for the crate tests. Not part of the daemon | — |
 
-The cluster decisions are ADRs 0168 to 0181. The [design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)
+The cluster decisions are ADRs 0168 to 0181, and those of M17–M19 ADRs 0201
+to 0219. The [design](https://github.com/G-man3207/Kronik/blob/main/docs/design/m16-cluster.md)
 lists what it does not cover yet (its §9), and the
-[project status](Project-status) page has what was verified on three VMs.
-Placement, distributed replay and rolling upgrades (M17–M19) are a design
-still
-([ADR 0162](https://github.com/G-man3207/Kronik/blob/main/docs/adr/0162-member-seams-wait-for-a-member-runtime.md)).
+[project status](Project-status) page has what was verified on three VMs
+and three VPSs.
 
 **Functional core, imperative shell.** The daemon crates do all I/O through
 `kronik_core::env::Env`: clock, task spawning, file system, network, entropy
