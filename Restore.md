@@ -8,7 +8,14 @@ only shard 0's actors. Members copy snapshots for every shard to their own
 disks, but `[ship]` never uploads the other shards' logs or snapshots. `ship`
 in `GET /v1/health` and `kronik_ship_behind_seconds` report on shard 0 only:
 zero lag does not mean the other actors are in the bucket. Only with
-`--shards 1` does the shipped recovery point cover the whole cluster.
+`--shards 1` does shipping cover every actor.
+
+**Even with `--shards 1`, the bucket may not restore.** Successive leaders
+of shard 0 can split the same log at different LSNs, leaving overlapping
+segments in the bucket. Neither zero lag nor `restore --dry-run` checks
+continuity. After a failover or planned leadership transfer, wait for the
+new leader to ship, then repeat the isolated restore and `kronik integrity`
+comparison below at the new recovery point.
 
 ## Preconditions
 
@@ -78,6 +85,19 @@ existing encrypted store.
    last covered snapshot, and the recovery point is `Log last LSN`
    (`log_last_lsn`), not the skipped snapshot. Record the skipped LSNs and the
    gap; do not treat the unshipped records as recovered.
+
+   **`a segment starts at lsn 62, expected 74`** means the segments
+   overlap: the start is **below** the expected LSN. A higher start means
+   a gap. Restore refuses both, even with `--force`. Follow the
+   [recovery instructions for missing or overlapping segments](https://github.com/G-man3207/Kronik/blob/main/docs/guides/operations.md#missing-or-overlapping-log-segments).
+   If the source survives, ship to an empty path and restore from there.
+   If it is gone, trim only a **copy** of the bucket so the original
+   remains available for another recovery attempt. Depending on the
+   snapshot, you can lose earlier history even if the state is intact,
+   or lose later changes, including acknowledged writes. Record the loss;
+   this is not a successful full-backup drill. Keep shipping off during
+   verification. Before enabling it on the recovered node, set `[ship] url`
+   to a fresh, empty path: new uploads do not fix the old overlap.
 
    A failure naming a snapshot's manifest (`the manifest of snapshot <L>`)
    means the bucket lists an object it cannot serve intact: a failed GET, or

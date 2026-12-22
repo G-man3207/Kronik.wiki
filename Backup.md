@@ -12,6 +12,14 @@ measure shard 0's shipping only. From `v0.7.0` a member that ships with more
 than one shard logs the warning `shipping covers only shard 0 of the
 cluster's N shards` when it starts to ship; `v0.6.5` does not warn.
 
+**Coverage is not proof of recovery.** Even with `--shards 1`, successive
+leaders of shard 0 can split the same log at different LSNs. Their segments
+can overlap in the bucket, and `kronik restore` refuses an overlap even
+when shipping lag is zero. After a failover or planned leadership transfer,
+wait for the new leader to ship a new recovery point. Repeat the
+[isolated restore and integrity check](Restore) in step 4 below. A drill
+before the change only verified the earlier backup.
+
 ## Preconditions
 
 - Use the configuration and exact binary of the installation being backed up.
