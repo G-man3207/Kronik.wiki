@@ -78,7 +78,12 @@ file in its destination directory, then atomically renamed; a failed write
 does not truncate an existing executable. No archive ownership or paths are
 extracted.
 It puts `kronik` on `PATH` for later steps and prints `kronik --version`.
-Without `base-url` it uses the `kronik` already on `PATH`. The Action needs
+To use a trusted `kronik` already on `PATH`, omit both `base-url` and
+`version`. The Action on `main` rejects `version` without `base-url`
+before running `kronik`. The v0.7.0 Action ignores `version` in that case,
+so the reference workflow on `main` checks `KRONIK_BASE_URL` before each
+install. If you copied an older workflow, include that check in every job
+that installs the release. The Action needs
 a Linux runner with `python3` 3.9 or newer.
 
 **Match the Action pin, download URL and version.** Read `KRONIK_VERSION`
@@ -281,8 +286,8 @@ The integration must meet this [contract](https://github.com/G-man3207/Kronik/is
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `command` | (required) | `install`, `propose` or `promote`. |
-| `base-url` | empty | Where one signed release's archive and standard bundle are. Requires `version`. Empty: use the already trusted `kronik` on `PATH`. |
-| `version` | empty | Exact signed version when `base-url` is set; controls the expected workflow/tag and source ref. |
+| `base-url` | empty | Where one signed release's archive and standard bundle are. Requires `version`. Omit both inputs to use the trusted `kronik` on `PATH`. |
+| `version` | empty | Exact signed version; controls the expected workflow/tag and source ref. Requires `base-url` on `main`. |
 | `components` | `dist` | Whitespace-separated `.wasm` files, globs or directories, searched for `*.wasm`. |
 | `proposal` | empty | `promote`: the proposal to promote, the `verify` job's `proposal-id`. Empty: nothing to promote, with a notice. |
 | `diff-hash` | empty | Since v0.7.0. Required by `promote` whenever `proposal` is set, even for `allow` or an existing approval. Pass the full `diff-hash` output from `verify`. |
