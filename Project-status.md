@@ -407,8 +407,9 @@ strongest ones are:
   the same commands run locally. The release workflow is manual.
   Before each release a maintainer runs `ci.yml` on the commit to be tagged
   (ADR 0110). The last green hosted run:
-  [run 51009536191](https://github.com/G-man3207/Kronik/actions/runs/51009536191),
-  2026-12-22, on `db6366ff`, the `v0.7.0` release commit.
+  [run 51300102563](https://github.com/G-man3207/Kronik/actions/runs/51300102563),
+  2026-12-23, on [`ea375e41`](https://github.com/G-man3207/Kronik/commit/ea375e41914a8e6585d5a4a43b22014461bff7f7),
+  the `v0.7.1` release commit. All eight jobs passed.
 - Performance methodology, measurements and current targets:
   [`docs/perf.md`](https://github.com/G-man3207/Kronik/blob/main/docs/perf.md) and the
   [performance evidence](https://github.com/G-man3207/Kronik/wiki/Performance-evidence) page.
