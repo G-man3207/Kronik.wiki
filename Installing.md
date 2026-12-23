@@ -2,11 +2,13 @@
 
 Kronik is one static binary for Linux on x86_64 or aarch64. The target is a
 fresh Ubuntu 24.04 VPS. **This checkout's installer requires a signed release.**
-The latest published release, `v0.7.0`, is attested (GitHub OIDC/Sigstore) and
-was built from this source line: static musl, Wasmtime **50.0.5**, engine
-`kronik-0.7.0+wasmtime-50.0.5`. `v0.6.5`, `v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` are the
-earlier attested releases, `v0.4.0` the first; the historical `v0.3.0` and `v0.1.0` remain
-unsigned and are refused.
+The latest published release, [`v0.7.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.1),
+is attested (GitHub OIDC/Sigstore): static musl, Wasmtime **50.0.5**,
+engine `kronik-0.7.1+wasmtime-50.0.5`. `v0.7.0`, `v0.6.5`, `v0.6.1`,
+`v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` are the earlier attested
+releases. The historical `v0.3.0` and `v0.1.0` remain unsigned and are
+refused. For existing data, read [Upgrade](Upgrade#from-v070-to-v071)
+before starting the new binary.
 
 For an actually published signed version, obtain its standalone `install.sh`
 from the authenticated exact release tag, then use that release's curl-pipe

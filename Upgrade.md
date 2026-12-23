@@ -4,6 +4,29 @@ Goal: change the executing binary only after the new engine has replayed the
 actual retained history without a behavior change. A patch version is not an
 engine-compatibility exemption.
 
+## From v0.7.0 to v0.7.1
+
+The engine changes to `kronik-0.7.1+wasmtime-50.0.5`. Follow the
+[release's operations guide](https://github.com/G-man3207/Kronik/blob/v0.7.1/docs/guides/operations.md#upgrading-from-v070)
+and the steps below.
+
+- **Back up the data on every member first.** Shipping covers only shard 0
+  in these releases. The first start converts SQL database filenames to the
+  full actor digest even if the engine check then refuses the start. Going
+  back after conversion requires restoring the backup. A binary rollback,
+  including an automatic rollback during a roll, cannot undo the conversion.
+- Check that `retention.snapshot_interval` is positive,
+  `gateway.idempotency_header` is a valid header name and policies fit
+  within 64 KiB and 64 rules and guards combined.
+- Browser WebSockets now require the page's host and port to match `Host`
+  by default. Forward `Host` and `Origin` through proxies. List trusted
+  cross-origin pages in `gateway.websocket_origins`.
+- On a single node, run `kronik upgrade check` with the new binary before
+  starting it. For a `v0.7.0` cluster, use `kronik upgrade roll` as below.
+  The [three-member drill](https://github.com/G-man3207/Kronik/issues/2494#issuecomment-7987681228)
+  exercised this path on six shards. `v0.6.5` still needs the all-at-once
+  procedure.
+
 ## Cluster members
 
 From `v0.7.0`, `kronik upgrade roll --binary <PATH>`

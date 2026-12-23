@@ -25,7 +25,7 @@ approval. Without such an approval it approves and promotes nothing.
 ## Choosing a promotion workflow
 
 Use the [reference workflow on `main`](https://github.com/G-man3207/Kronik/blob/main/docs/examples/kronik-ci.yml).
-It pins the Action and CLI to `v0.7.0`. Use a matching daemon. If you
+It pins the Action and CLI to `v0.7.1`. Use a matching daemon. If you
 copied an earlier workflow, update the **Action commit** in every `uses:`
 as well as the [download URL and version](#what-it-does).
 
@@ -79,19 +79,18 @@ does not truncate an existing executable. No archive ownership or paths are
 extracted.
 It puts `kronik` on `PATH` for later steps and prints `kronik --version`.
 To use a trusted `kronik` already on `PATH`, omit both `base-url` and
-`version`. The Action on `main` rejects `version` without `base-url`
-before running `kronik`. The v0.7.0 Action ignores `version` in that case,
-so the reference workflow on `main` checks `KRONIK_BASE_URL` before each
-install. If you copied an older workflow, include that check in every job
-that installs the release. The Action needs
+`version`. From v0.7.1 the Action rejects `version` without `base-url`
+before running `kronik`. The v0.7.0 Action ignores `version` in that case.
+If you still pin that Action, check `KRONIK_BASE_URL` before each install.
+The Action needs
 a Linux runner with `python3` 3.9 or newer.
 
 **Match the Action pin, download URL and version.** Read `KRONIK_VERSION`
-in the [reference workflow](#the-reference-workflow). For `0.7.0`, pin
-`G-man3207/Kronik/action@db6366ffe3e1721af4d23bf0a040dbc8c4af76ce`
-(the commit tagged [`v0.7.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.0)).
+in the [reference workflow](#the-reference-workflow). For `0.7.1`, pin
+`G-man3207/Kronik/action@ea375e41914a8e6585d5a4a43b22014461bff7f7`
+(the commit tagged [`v0.7.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.1)).
 Set the repository variable `KRONIK_BASE_URL` to
-`https://github.com/G-man3207/Kronik/releases/download/v0.7.0` or a mirror
+`https://github.com/G-man3207/Kronik/releases/download/v0.7.1` or a mirror
 of the archive and its Sigstore bundle.
 An unsigned historical release such as `v0.3.0` is not a substitute.
 

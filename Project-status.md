@@ -1,21 +1,22 @@
 # Project status
 
 Kronik is in beta. It is not ready for production, and interfaces may still
-change between releases. [`v0.7.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.0)
-is the latest release, the brief's "Controllable from outside" release: it
-adds fleet control (M29) and the event stream with webhooks (M30), which the
-maintainers accepted on three VPSs on 2026-12-21 together with the cluster
-(M16), and ships placement by load and zones (M17), cluster-wide forks and
-promotes (M18) and `kronik upgrade roll` (M19), which are not accepted;
-engine `kronik-0.7.0+wasmtime-50.0.5`. Its state is below. The `main`
-branch is the unreleased `0.8.0-dev` line.
+change between releases. [`v0.7.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.1)
+is the latest release. It fixes the four known issues in `v0.7.0`, the
+brief's "Controllable from outside" release. Before upgrading, read the
+[SQL backup and gateway instructions](Upgrade#from-v070-to-v071).
+The maintainers accepted fleet control (M29), the event stream with webhooks
+(M30) and the cluster (M16) on three VPSs on 2026-12-21. Placement by load and
+zones (M17), cluster-wide forks and promotes (M18) and `kronik upgrade roll`
+(M19) have shipped but are not accepted. The `main` branch is the unreleased
+`0.8.0-dev` line.
 
 **Wasmtime security patches (2026-12-18).** `v0.6.5` and earlier releases
 ship Wasmtime 50.0.3 or older.
 [#1169](https://github.com/G-man3207/Kronik/issues/1169) and
 [#2023](https://github.com/G-man3207/Kronik/issues/2023) update the engine
-to 50.0.5, which `v0.7.0` ships; the published archives of earlier releases
-are not replaced. Upgrade to `v0.7.0` for the fixes.
+to 50.0.5, which `v0.7.0` and `v0.7.1` ship. The published archives of
+earlier releases are not replaced. Upgrade to `v0.7.1` for the fixes.
 
 ## Releases
 
@@ -30,14 +31,29 @@ are not replaced. Upgrade to `v0.7.0` for the fixes.
 | [`v0.6.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.1) | Patch release: `serve --init` refuses a binary that its service's sandbox would hide; reads that remove secret values keep serving while the secret inventory rebuilds; an event webhook stream no longer stops on `disclosure_conflict`; the CLI says why it refuses root an API socket; an orderly stop logs no warning; the fleet proof runs on Docker 26. Continuous replay is about 11 % faster, and M3's replay target is checked on the gate machine (ADR 0167). Engine `kronik-0.6.1+wasmtime-50.0.3` |
 | [`v0.6.5`](https://github.com/G-man3207/Kronik/releases/tag/v0.6.5) | The cluster (M16, accepted in `v0.7.0`): `kronik cluster init`, `token`, `join`, `status` and `leave`; a Raft core of Kronik's own on its log; shards with outboxes between them, a configuration barrier and a cluster-wide `--rate`; secrets, privacy mode and erasure, snapshots and retention, connections, blobs and API tokens on every shard. Fixes: an erasure that could leave a node that did not start, retention that deleted segments the bucket lacked, no repair for a missing built-in secret version (`kronik secret restore`), a replay difference from `pollable.ready`, reads of an erased subject's blobs, a PKCS#11 helper that outlived `kronik`. A start certifies the secret inventory with one read of the log. Numbered between `v0.6` and `v0.7`, whose M29 and M30 are not closed. Engine `kronik-0.6.5+wasmtime-50.0.3` |
 | [`v0.7.0`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.0) | "Controllable from outside": fleet control (M29: an installation enrolls with a controller over mTLS and takes commands over a connection it opens itself, so it can sit behind NAT, through the same scopes, policy and audit as a local operator's) and the event stream (M30: operational records on `GET /v1/events`, SSE, WebSocket, `kronik events tail` and signed, retried webhooks that keep their event IDs when shard 0's leader changes). The maintainers accepted M29, M30 and the cluster (M16) on three VPSs on 2026-12-21. Shipped, not accepted: placement by load and failure zones and `kronik node drain` (M17), cluster-wide forks and promotes (M18), `kronik upgrade roll` with a check of every shard (M19). `serve --init` installs the nonroot service; existing root services stay as they are. Data of `v0.6.5` needs `kronik upgrade check`, and a `v0.6.5` cluster changes all its members at once. Log format v1 with the new record `CallReceipt`; WIT `kronik:actor@0.1.1`; API `/v1` gains no operation, only the error codes `APPROVAL_DIFF_MISMATCH`, `HTTP_HOST_REFUSED` and `METHOD_NOT_ALLOWED`. Wasmtime 50.0.5; engine `kronik-0.7.0+wasmtime-50.0.5` |
+| [`v0.7.1`](https://github.com/G-man3207/Kronik/releases/tag/v0.7.1) | Patch release: orderly shutdown on every cluster member, replay retries, promotion focus, snapshot shipping and privacy fixes. SQL database filenames now use the full actor digest. Browser WebSockets check the origin. Log v1, WIT `kronik:actor@0.1.1`, engine `kronik-0.7.1+wasmtime-50.0.5`. |
 
-`v0.7.0`, `v0.6.5`, `v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
+`v0.7.1`, `v0.7.0`, `v0.6.5`, `v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1` and `v0.4.0` ship static musl archives for x86_64 and aarch64 with
 `install.sh`, `SHA256SUMS`, CycloneDX SBOMs and two-build byte-equality evidence
 (`reproducibility.json`); `install.sh` verifies each archive's attestation and
 refuses unsigned ones. The historical `v0.1.0` and `v0.3.0` releases are
 unsigned, and current consumers intentionally refuse their archives. Each
 release changes the engine id, so data written by an earlier release needs a
 passing `kronik upgrade check` with the new binary before the first start.
+
+Before its tag, the `v0.7.1` release commit (`ea375e41`) passed all eight
+[hosted CI jobs](https://github.com/G-man3207/Kronik/actions/runs/51300102563)
+and the [upgrade drills from the published v0.7.0](https://github.com/G-man3207/Kronik/issues/2494#issuecomment-7987681228).
+The single node checked 49 inputs and 56 turns. On three VPSs the roll
+completed all 18 steps on six shards with 154 concurrent writes committed
+exactly once. All three members handled SIGTERM and exited 0 in two
+simultaneous stops; one reported a shutdown snapshot failure both times.
+Continuous replay agreed. An extra [distributed isolated replay](https://github.com/G-man3207/Kronik/issues/2494#issuecomment-7985180833)
+across two SQL actors' first writes reported two divergent consequences on
+both `v0.7.0` and the first candidate, without a response change.
+The [release build](https://github.com/G-man3207/Kronik/actions/runs/51310330934)
+included the optional key helper. The 12 published assets matched the draft;
+the checksums, attestations and installation passed.
 
 Before its tag, the `v0.7.0` release commit (`db6366ff`) passed the hosted
 `ci` workflow ([run 51009536191](https://github.com/G-man3207/Kronik/actions/runs/51009536191)). Every job of the hosted `nightly` and `isolation`
@@ -185,28 +201,15 @@ These milestones are not accepted. Some have design notes or partial source.
 The full list is kept in the [compliance audit](https://github.com/G-man3207/Kronik/wiki/Compliance-audit); the
 strongest ones are:
 
-- **Known issues in `v0.7.0`.** The first two were found in the upgrade
-  drill from `v0.6.5`, which behaves the same, and lose nothing.
-  A cluster member that does not lead shard 0 has no SIGTERM handler, so
-  `systemctl stop` or a `kill` ends it by the signal's default action rather
-  than the daemon's shutdown: the shards it leads stop without their
-  shutdown steps, and in-flight requests on its gateway get no answer; a
-  start recovers as after a crash, and `kronik node drain` is the graceful
-  way to take a member out
-  ([#2447](https://github.com/G-man3207/Kronik/issues/2447), open). A start
-  whose gateway bind fails, and a member whose shard node stops when it
-  loses that shard's leadership, log ERROR `fatal storage failure; the
-  daemon must restart` although nothing failed in storage
-  ([#2448](https://github.com/G-man3207/Kronik/issues/2448), fixed on
-  `main` after `v0.7.0`). After a real promote in the admin web interface,
-  keyboard focus can stay on the promote button, which is disabled, instead
-  of moving to the result; it depends on timing
-  ([#2490](https://github.com/G-man3207/Kronik/issues/2490), open). When a
-  cluster member has not heard from the leader of shard 0 for an election
-  timeout, it refuses its part of a cluster replay, proposal or promote
-  round as `NOT_LEADER`, and the whole operation fails instead of running
-  the round again (M18,
-  [#2491](https://github.com/G-man3207/Kronik/issues/2491), open).
+- **Fixed in `v0.7.1`.** Members following shard 0 now run the daemon's
+  shutdown on SIGTERM ([#2447](https://github.com/G-man3207/Kronik/issues/2447)).
+  A stopped node no longer looks like a storage failure in the logs
+  ([#2448](https://github.com/G-man3207/Kronik/issues/2448)). Keyboard focus
+  moves to the result of a real promotion
+  ([#2490](https://github.com/G-man3207/Kronik/issues/2490)). Cluster replay
+  retries a member's `NOT_LEADER` refusal after a missed heartbeat when the
+  coordinator still leads in the same term
+  ([#2491](https://github.com/G-man3207/Kronik/issues/2491)).
 - **Fixed in `v0.6.1`.** The defects found after the `v0.6.0` release
   (`serve --init` from a binary its service's sandbox hides, the CLI's
   refusal of an API socket as root, warnings at an orderly stop, event
